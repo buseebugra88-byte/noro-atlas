@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nöro Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool, calm and precise like a radiology workstation
+   IDEA a neuro-imaging viewer turned into a study desk: explore, get quizzed, review cards
+   PICTURE a glowing 3D brain of 12 segmented structures you turn, hover, click and slice
+   COLOUR fixed night ground #080a10, ink #e9ecf2, glow ice-blue, each structure its own hue; mint right, coral wrong
+   TYPE Geist throughout, light weights for big numbers
+   LAYOUT laptop: topics left, viewer centre, lesson/quiz/cards right; phone: viewer, then panels stacked */
+:root{color-scheme:dark;--bg:#080a10;--panel:rgba(255,255,255,.035);--line:rgba(255,255,255,.08);--ink:#e9ecf2;--mut:#8b91a1;--dim:#5d6372;--acc:#8fd8ff;--ok:#7fe0b4;--bad:#ff7d7d;--warn:#f2c46a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;padding:12px;gap:12px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin-right:auto}
+.brand svg{width:26px;height:26px}
+.brand small{font-weight:400;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tabs button{border:0;background:none;padding:8px 16px;border-radius:9px;color:var(--mut);min-height:38px}
+.tabs button[aria-pressed=true]{background:rgba(255,255,255,.08);color:var(--ink)}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;width:110px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .4s}
+.main{display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:12px;min-height:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:0}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;scrollbar-width:thin}
+.h{font-size:13px;color:var(--mut);margin:0 0 8px;font-weight:500}
+.list button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:7px 8px;border-radius:9px;text-align:left;min-height:36px}
+.list button:hover,.list button.on{background:rgba(255,255,255,.06)}
+.list .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.list .nm{flex:1}
+.pips{display:flex;gap:3px}.pips i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.14)}.pips i.f{background:var(--ok)}
+.grp+.grp{margin-top:10px}
+.viewer{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 40%,#141a2a 0%,#0b0e17 55%,#080a10 100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vhead{position:absolute;left:18px;top:14px;right:18px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;flex-wrap:wrap}
+.vhead h1{font-size:22px;font-weight:500;margin:0;letter-spacing:-.01em;line-height:1.15}
+.vhead p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(8,10,16,.6);pointer-events:auto;align-self:flex-start}
+.seg button{border:0;background:none;padding:6px 11px;border-radius:7px;color:var(--mut);font-size:13px;min-height:32px}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.1);color:var(--ink)}
+.tools{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line);border-radius:14px;background:rgba(8,10,16,.6)}
+.tools button{width:40px;height:40px;border-radius:10px;border:0;background:none;display:grid;place-items:center;color:var(--mut);position:relative}
+.tools button[aria-pressed=true]{background:rgba(143,216,255,.14);color:var(--acc)}
+.tools button:hover::after{content:attr(data-t);position:absolute;right:48px;white-space:nowrap;background:#151925;border:1px solid var(--line);padding:4px 8px;border-radius:7px;font-size:12px;color:var(--ink)}
+.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.slice{position:absolute;left:14px;bottom:14px;width:210px;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(10,12,20,.82);backdrop-filter:blur(8px)}
+.slice[hidden]{display:none}
+.slice .seg{background:none;margin-bottom:8px;width:100%}.slice .seg button{flex:1;padding:5px 4px}
+#sc{width:100%;aspect-ratio:1;border-radius:10px;background:#000;display:block}
+input[type=range]{width:100%;accent-color:var(--acc);margin:8px 0 0;height:24px}
+.hint{position:absolute;right:16px;bottom:12px;font-size:12px;color:var(--dim);pointer-events:none}
+#tip{position:absolute;pointer-events:none;background:rgba(14,17,27,.92);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;transform:translate(14px,14px);display:none;white-space:nowrap}
+#tip b{font-weight:500}#tip span{display:block;color:var(--mut);font-size:12px}
+#call{position:absolute;pointer-events:none;display:none}
+#call i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px var(--cc,#8fd8ff)}
+#call s{position:absolute;left:0;top:0;width:58px;height:1px;background:rgba(255,255,255,.45);transform-origin:0 0;transform:rotate(-35deg)}
+#call em{position:absolute;left:46px;top:-52px;font-style:normal;white-space:nowrap;padding:6px 11px;border-radius:9px;background:rgba(14,17,27,.9);border:1px solid var(--line);font-size:13px}
+.right{overflow:auto;scrollbar-width:thin}
+.kick{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.kick .dot{width:8px;height:8px;border-radius:50%}
+.right h2{font-size:26px;font-weight:500;letter-spacing:-.015em;margin:6px 0 2px;line-height:1.1}
+.lat{color:var(--mut);font-size:13px;font-style:italic;margin:0 0 14px}
+.sec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.sec p{margin:0;color:#c9cdd8}
+.sec ul{margin:0;padding-left:18px;color:#c9cdd8}
+.ftr{background:rgba(143,216,255,.05);border:1px solid rgba(143,216,255,.14);border-radius:12px;padding:12px 14px}
+.ftr ul{font-size:14px}.sec li+li{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:5px 11px;font-size:13px;min-height:32px}
+.chips button:hover{border-color:rgba(255,255,255,.25)}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:11px;padding:10px 14px;min-height:44px}
+.btn.pri{background:var(--acc);color:#071018;border-color:transparent;font-weight:500}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.row .btn{flex:1}
+.score{display:flex;gap:18px;margin:4px 0 6px}
+.score div{font-size:12px;color:var(--mut)}.score b{display:block;font-size:30px;font-weight:300;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.q{font-size:19px;line-height:1.35;margin:10px 0 0;font-weight:400}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts button{text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:11px;padding:11px 13px;min-height:44px}
+.opts button.ok{border-color:var(--ok);background:rgba(127,224,180,.1)}
+.opts button.no{border-color:var(--bad);background:rgba(255,125,125,.1)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:11px;font-size:14px;display:none}
+.fb.ok{display:block;background:rgba(127,224,180,.1);color:var(--ok)}
+.fb.no{display:block;background:rgba(255,125,125,.1);color:var(--bad)}
+.fc{min-height:210px;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px;background:linear-gradient(180deg,rgba(143,216,255,.06),rgba(255,255,255,.01));display:flex;flex-direction:column;justify-content:center}
+.fc small{color:var(--mut);font-size:12px}
+.fc .front{font-size:18px;line-height:1.4;margin-top:6px}
+.fc .back{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:none}
+.fc.open .back{display:block}
+.fc .back b{font-size:20px;font-weight:500;display:block}
+.boxes{display:flex;gap:6px;margin-top:6px}
+.boxes div{flex:1;text-align:center;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:9px;padding:6px 0}
+.boxes b{display:block;font-size:18px;font-weight:400;color:var(--ink)}
+.note{font-size:12px;color:var(--dim);margin-top:12px}
+@media(max-width:1180px){.main{grid-template-columns:220px minmax(0,1fr) 300px}}
+@media(max-width:960px){
+ html,body{height:auto}body{overflow:auto}
+ .app{height:auto}
+ .main{grid-template-columns:minmax(0,1fr)}
+ .viewer{order:1;height:62svh;min-height:420px}
+ .right{order:2}.left{order:3}
+ .prog .bar{width:70px}
+ .tools{top:auto;bottom:12px;right:auto;left:50%;transform:translateX(-50%);flex-direction:row;gap:2px;padding:4px}
+ .tools button{width:38px;height:38px}
+ .tools button:hover::after{display:none}
+ .slice{bottom:78px;width:170px}
+ .hint{display:none}
+}
+@media(max-width:600px){.app{padding:8px}.vhead h1{font-size:18px}.vhead .seg{display:none}.tabs button{padding:8px 11px}.slice{width:140px;left:8px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="none" stroke="#8fd8ff" stroke-opacity=".5"/><path d="M9 17c0-5 3-8 7-8s7 3 7 8-3 6-7 6-7-1-7-6z" fill="none" stroke="#8fd8ff" stroke-width="1.6"/><path d="M16 9v14M11 14c2 1 3 0 5 1M21 14c-2 1-3 0-5 1M12 19c2 0 3-1 4 0M20 19c-2 0-3-1-4 0" stroke="#e9ecf2" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>Nöro Atlas <small data-i="sub">nöroanatomi ve nörobilim</small></div>
+  <nav class="tabs" id="tabs"><button data-m="explore" aria-pressed="true" data-i="explore">Keşfet</button><button data-m="quiz" aria-pressed="false" data-i="quiz">Sınav</button><button data-m="cards" aria-pressed="false" data-i="cards">Kartlar</button></nav>
+  <div class="tabs" id="lang" aria-label="Dil / Language"><button data-lang="tr" aria-pressed="true">TR</button><button data-lang="en" aria-pressed="false">EN</button></div>
+  <div class="prog"><span data-i="mastery">Ustalık</span> <div class="bar"><i id="pbar" style="width:0"></i></div><b id="ptxt">%0</b></div>
+ </header>
+ <div class="main">
+  <aside class="side left">
+   <div class="card list" id="list"></div>
+  </aside>
+  <section class="viewer" id="viewer">
+   <canvas id="gl"></canvas>
+   <div class="vhead"><div><h1 id="vt">Beyin, 12 yapı</h1><p id="vs">Bir yapının üstüne gel, incelemek için tıkla</p></div>
+    <div class="seg" id="views"><button data-v="free" aria-pressed="true" data-i="free">Serbest</button><button data-v="left" aria-pressed="false" data-i="left">Sol</button><button data-v="top" aria-pressed="false" data-i="top">Üst</button><button data-v="front" aria-pressed="false" data-i="front">Ön</button><button data-v="right" aria-pressed="false" data-i="right">Sağ</button></div></div>
+   <div class="tools" id="tools">
+    <button data-l="cortex" aria-pressed="true" data-t="Korteks" data-it="lCortex"><svg viewBox="0 0 24 24"><path d="M5 13c0-5 3-8 7-8s7 3 7 8-3 6-7 6-7-1-7-6z"/><path d="M12 5v14"/></svg></button>
+    <button data-l="deep" aria-pressed="false" data-t="Derin yapılar" data-it="lDeep"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="2 2.5"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button data-l="paths" aria-pressed="false" data-t="Yollar" data-it="lPaths"><svg viewBox="0 0 24 24"><path d="M4 18c4-1 3-11 8-12s4 9 8 8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="14" r="1.5"/></svg></button>
+    <button data-l="seg" aria-pressed="false" data-t="Bölge renkleri" data-it="lSeg"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="15" r="4"/></svg></button>
+    <button data-l="slice" aria-pressed="false" data-t="Kesit" data-it="lSlice"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z"/><path d="M3 15l9 5 9-5"/></svg></button>
+    <button data-l="spin" aria-pressed="true" data-t="Kendiliğinden dön" data-it="lSpin"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg></button>
+   </div>
+   <div class="slice" id="slice" hidden>
+    <div class="seg" id="planes"><button data-p="0" aria-pressed="true" data-i="axial">Aksiyel</button><button data-p="1" aria-pressed="false" data-i="coronal">Koronal</button><button data-p="2" aria-pressed="false" data-i="sagittal">Sagital</button></div>
+    <canvas id="sc" width="360" height="360"></canvas>
+    <input type="range" id="cut" min="-100" max="100" value="10" aria-label="Kesit düzeyi">
+   </div>
+   <div id="tip"></div>
+   <div id="call"><i></i><s></s><em></em></div>
+   <div class="hint" data-i="hint">Sürükle: döndür · Kaydır: yakınlaş · Tıkla: incele</div>
+  </section>
+  <aside class="card right" id="panel"></aside>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const R=[
+{n:"Frontal lob",l:"Lobus frontalis",g:"Beyin lobları",c:"#7fb8ff",
+ f:["Yürütücü işlevler: planlama, karar verme, dürtü kontrolü","İstemli hareket: birincil motor korteks (presantral girus)","Konuşma üretimi: Broca alanı, çoğunlukla sol hemisferde"],
+ s:"Prefrontal korteks çalışma belleğini ve dikkati yönetir. Ventral tegmental alandan gelen dopaminerjik girdiler bu işlevleri düzenler.",
+ k:"Hasarında kişilik değişikliği ve dürtüsellik görülebilir. Motor korteks hasarı karşı tarafta güçsüzlük, Broca alanı hasarı akıcı olmayan konuşma (Broca afazisi) yapar.",
+ b:"Santral sulkus onu parietal lobdan, lateral yarık (Sylvius) temporal lobdan ayırır.",rel:[1,9,10],
+ q:["Broca alanı bu lobdadır.","Birincil motor korteks (presantral girus) burada yer alır.","Planlama ve dürtü kontrolü en çok bu lobla ilişkilidir.","Parasentral lobül ve frontal göz alanı bu lobdadır."],ftr:["Primer motor korteks Brodmann 4. alandır ve vücut homonkulus düzeninde temsil edilir. Yalnız 4. alan hasarı karşı tarafta flask parezi yapar; distal ince hareketler daha çok etkilenir.", "Premotor korteks (6) ve suplementer motor alan hasarında apraksi, akinezi ve yürüyüş apraksisi (motor donma) görülebilir.", "4, 6 ve 8. alanlar birlikte etkilenirse spastik paralizi gelişir.", "Frontal göz alanı hasarında baş ve gözler lezyon tarafına deviye olur.", "Parasentral lobül hasarı idrar ve gaita inkontinansına yol açar."]},
+{n:"Parietal lob",l:"Lobus parietalis",g:"Beyin lobları",c:"#9d9bff",
+ f:["Vücut duyusu: birincil somatosensoriyel korteks (postsantral girus)","Uzamsal dikkat ve vücut şeması","Görme, dokunma ve hareket bilgisini birleştirme"],
+ s:"Dorsal görsel akım (\"nerede / nasıl\" yolu) buradan geçer ve görülen nesneye uzanmayı yönlendirir.",
+ k:"Sağ parietal hasarda sol yarı-uzamsal ihmal görülür. Sol angular girus hasarı Gerstmann sendromuna (agrafi, akalkuli, parmak agnozisi, sağ-sol karışıklığı) yol açar.",
+ b:"Önde santral sulkus, arkada parieto-oksipital sulkus ile sınırlanır.",rel:[0,3,6],
+ q:["Postsantral girus bu lobdadır.","Hasarında yarı-uzamsal ihmal görülebilir.","Gerstmann sendromu bu lobun hasarıyla ilişkilidir.","Brodmann 3, 1, 2 alanları bu lobdadır."],ftr:["Primer somatosensoriyel alan Brodmann 3, 1, 2. alanlardır; duyusal homonkulus motor homonkulusla aynı düzendedir.", "Sağ (non-dominant) hasarda neglect, konstrüksiyonel apraksi, astereognozi, grafestezi kaybı ve iki nokta ayrımı bozukluğu görülür.", "Sol (dominant) hasarda parmak agnozisi, sağ-sol ayrımı bozukluğu, akalkuli ve agrafi görülür: Gerstmann sendromu."]},
+{n:"Temporal lob",l:"Lobus temporalis",g:"Beyin lobları",c:"#6fe3d6",
+ f:["İşitme: birincil işitme korteksi (Heschl girusu)","Dil anlama: Wernicke alanı, çoğunlukla sol hemisferde","Nesne ve yüz tanıma, medial bölümüyle bellek"],
+ s:"Ventral görsel akım (\"ne\" yolu) temporal loba uzanır. Fusiform girus yüz tanımada öne çıkar.",
+ k:"Wernicke afazisinde konuşma akıcıdır ama anlamı bozuktur, anlama zayıflar. Temporal lob epilepsisi en sık görülen odaksal epilepsilerdendir.",
+ b:"Lateral yarığın altında, orta kafa çukurunda yer alır.",rel:[7,8,0],
+ q:["Heschl girusu (birincil işitme korteksi) bu lobdadır.","Wernicke alanı bu lobda yer alır.","Fusiform girus ve yüz tanıma bu lobla ilişkilidir.","Brodmann 41–42 ve 22. alanlar bu lobdadır."],ftr:["Primer işitme alanı Brodmann 41–42 (Heschl girusu). Sağ taraf hasarında ritim ve müzik algısı kaybolur (amusia).", "Wernicke alanı Brodmann 22. alandır; hasarında reseptif afazi gelişir.", "Arkuat fasikül hasarı kondüksiyon afazisi yapar: konuşma bozuk, anlama normaldir. Broca ve Wernicke birlikte etkilenirse global afazi gelişir."]},
+{n:"Oksipital lob",l:"Lobus occipitalis",g:"Beyin lobları",c:"#c79bff",
+ f:["Görme: birincil görme korteksi (V1)","Renk, hareket ve biçim işleme (V2–V5)","Görme alanının retinotopik haritası"],
+ s:"V1 kalkarin sulkusun iki yanındadır. Görme alanının her noktası kortekste belirli bir noktaya karşılık gelir.",
+ k:"Tek taraflı hasar karşı tarafta homonim hemianopi yapar; makula korunabilir. İki taraflı hasar kortikal körlüğe yol açar.",
+ b:"Beynin en arka bölümü; parieto-oksipital sulkusun arkasında.",rel:[6,1],
+ q:["Kalkarin sulkus ve V1 bu lobdadır.","Hasarı homonim hemianopiye yol açar.","Görme alanının retinotopik haritası burada bulunur.","Brodmann 17. alan (striat korteks) bu lobdadır."],ftr:["Primer görme korteksi Brodmann 17. alandır. Kalkarin fissürün üst dudağı hasarında alt kadranopi, alt dudağı hasarında üst kadranopi görülür.", "Kortikal körlükte pupil ışık refleksi korunur ama ışık algılanmaz.", "18–19. alan hasarı görsel-uzamsal agnozi yapar. Görme ve asosiyasyon alanları birlikte etkilenirse Anton sendromu gelişir: hasta görmediğini inkâr eder."]},
+{n:"Serebellum",l:"Cerebellum",g:"Arka beyin",c:"#ffb37a",
+ f:["Hareket koordinasyonu ve zamanlama","Denge ve postür","Motor öğrenme"],
+ s:"Purkinje hücreleri serebellar korteksin tek çıkışıdır ve inhibitördür (GABA). Hata sinyallerini tırmanıcı lifler taşır.",
+ k:"Hasarı ataksi, dismetri, intansiyon tremoru ve nistagmus yapar. Belirtiler hasarla aynı tarafta çıkar.",
+ b:"Arka kafa çukurunda, oksipital lobun altında ve beyin sapının arkasında.",rel:[5,0],
+ q:["Purkinje hücreleri burada bulunur.","Hasarı intansiyon tremoru ve ataksi yapar.","Belirtileri hasarla aynı tarafta görülen yapıdır.","Flokkülonodüler lob hasarı gövde ataksisi yapar; bu lob hangi yapıya aittir?"],ftr:["Anterior lob (spinoserebellum) sendromu: alt ekstremite ve yürüme ataksisi, topuk-burun yürüyememe, dizartri. Kronik alkolizm ve B12 eksikliğinde görülür.", "Flokkülonodüler lob (vestibuloserebellum) sendromu: gövde ataksisi, geniş destek yüzeyi, artmış postüral salınım, nistagmus ve vertigo.", "Posterior lob (serebroserebellum) sendromu: üst ekstremitede intansiyon tremoru, dismetri, disdiadokokinezi."]},
+{n:"Beyin sapı",l:"Truncus encephali",g:"Arka beyin",c:"#ffd27a",
+ f:["Solunum ve kalp ritmi kontrolü (medulla)","Uyanıklık: retiküler formasyon","Kranial sinir çekirdeklerinin çoğu (III–XII)"],
+ s:"Mezensefalon, pons ve medulla oblongatadan oluşur. Korteks ile omurilik arasındaki bütün yollar buradan geçer.",
+ k:"Alternan sendromlarda aynı tarafta kranial sinir, karşı tarafta vücut bulgusu görülür. Ventral pons hasarı kilitli kalma sendromu yapabilir.",
+ b:"Talamusun altından omuriliğe kadar uzanır.",rel:[4,11,6],
+ q:["Retiküler formasyon ve uyanıklık bu yapıyla ilişkilidir.","Kilitli kalma sendromu bu yapının hasarıyla görülür.","Kranial sinir çekirdeklerinin çoğu burada yer alır.","Decussatio pyramidum bu yapının içindedir."],ftr:["Retiküler formasyon uyanıklığı, kas tonusunu ve postürü etkiler.", "Piramidal liflerin yaklaşık %90'ı medulladaki decussatio pyramidum'da karşı tarafa geçer.", "Serebellopontin köşe tümörleri aynı tarafta vertigo, tinnitus, işitme kaybı, fasiyal paralizi ve disfajiye yol açabilir."]},
+{n:"Talamus",l:"Thalamus",g:"Derin yapılar",c:"#ff8fb8",
+ f:["Duyu bilgisini kortekse aktarır (koku hariç)","LGN görme, MGN işitme, VPL/VPM vücut ve yüz duyusu","Uyku, uyanıklık ve dikkat"],
+ s:"Talamokortikal döngüler uyku iğciklerini ve kortikal ritimleri oluşturur.",
+ k:"Talamik inme sonrası talamik ağrı sendromu (Dejerine–Roussy) gelişebilir.",
+ b:"Üçüncü ventrikülün iki yanında, diensefalonun büyük bölümü.",rel:[11,3,9],
+ q:["Lateral genikulat cisim (LGN) bu yapıdadır.","Koku dışındaki duyuların kortekse aktarım istasyonudur.","Dejerine–Roussy sendromu bu yapının hasarıyla ilişkilidir.","Talamik el postürü bu yapının hasarında görülür."],ftr:["Talamus düzeyinde duyular algılanır ama ayırt edilemez: sıcaklık fark edilir, yeri bilinemez. Ayrımı korteks yapar.", "Talamik sendrom: karşı tarafta hiperestezi ve analjeziklere yanıt vermeyen spontan ağrı.", "Talamik el: bilek fleksiyon ve pronasyonda, MKF eklemler fleksiyonda, İF eklemler ekstansiyonda."]},
+{n:"Hipokampus",l:"Hippocampus",g:"Derin yapılar",c:"#ff7d9a",
+ f:["Yeni epizodik bellek oluşturma ve pekiştirme","Uzamsal bellek ve yön bulma","Bağlamsal öğrenme"],
+ s:"Uzun süreli potansiyalizasyon (LTP) ilk kez burada gösterildi. Yer hücreleri hayvanın bulunduğu konuma göre ateşlenir.",
+ k:"Alzheimer hastalığında erken etkilenir. İki taraflı hasar anterograd amnezi yapar (H.M. vakası).",
+ b:"Temporal lobun medialinde, lateral ventrikülün alt boynuzunun tabanında.",rel:[8,2,11],
+ q:["Yer hücreleri burada bulunur.","H.M. vakasında çıkarılan ve anterograd amneziye yol açan yapı.","LTP ilk kez bu yapıda gösterildi.","Sol tarafı sözel, sağ tarafı görsel bellekle ilişkili medial temporal yapı."],ftr:["Hasarında kısa süreli bellek uzun süreli belleğe dönüştürülemez; yeni bilgi öğrenmek çok zorlaşır.", "Sol hipokampus hasarı daha çok sözel, sağ hipokampus hasarı görsel belleği etkiler."]},
+{n:"Amigdala",l:"Corpus amygdaloideum",g:"Derin yapılar",c:"#ff6a6a",
+ f:["Tehdit değerlendirme ve korku","Duygusal öğrenme (korku koşullanması)","Duygusal anıları güçlendirme"],
+ s:"Hipotalamusa ve beyin sapına giden çıkışlarıyla stres yanıtını başlatır.",
+ k:"İki taraflı hasar Klüver–Bucy sendromu bulgularına katkıda bulunur. Kaygı bozukluklarında etkinliği artmış bulunur.",
+ b:"Temporal lobun ön-medialinde, hipokampusun hemen önünde.",rel:[7,11,2],
+ q:["Korku koşullanmasının merkezindeki yapı.","Hipokampusun hemen önünde yer alır.","İki taraflı hasarı Klüver–Bucy bulgularına katkıda bulunur.","Geçmiş deneyime bağlı otonom korku yanıtlarını başlatan yapı."],ftr:["Duyguların dışa vurulmasında rol alır; geçmiş deneyime bağlı otonom yanıtlar (çarpıntı, terleme, hızlı solunum) oluşturur.", "Anatomik olarak bazal gangliyonlarla birlikte sayılır, işlevsel olarak limbik sistemin parçasıdır."]},
+{n:"Bazal gangliyonlar",l:"Nuclei basales",g:"Derin yapılar",c:"#7fe0b4",
+ f:["Hareket başlatma ve seçme","Alışkanlık öğrenme","Ödül ve motivasyon"],
+ s:"Doğrudan yol hareketi kolaylaştırır, dolaylı yol baskılar. Substantia nigradan gelen dopamin bu dengeyi kurar.",
+ k:"Parkinson hastalığında substantia nigra dopamin nöronları kaybolur. Huntington hastalığında kaudat çekirdek erken atrofiye uğrar.",
+ b:"Kaudat, putamen ve globus pallidus; iç kapsülün iki yanında.",rel:[6,0,5],
+ q:["Kaudat, putamen ve globus pallidustan oluşur.","Huntington hastalığında erken atrofiye uğrar.","Doğrudan ve dolaylı yol bu devrede tanımlanır.","Hemiballismus ve Parkinson bu devrenin hastalıklarıdır."],ftr:["Kas tonusunu ayarlar; öğrenilmiş motor programları (yürüme, bisiklete binme) otomatik olarak sürdürür.", "Hipokinetik tablo, Parkinson: akinezi ve bradikinezi, maske yüz, fleksiyon postürü, küçük hızlı adımlarla yürüme, denge sorunları.", "Subtalamik çekirdek hasarı karşı tarafta hemiballismus yapar: ani, şiddetli, proksimal istemsiz hareketler."]},
+{n:"Korpus kallozum",l:"Corpus callosum",g:"Derin yapılar",c:"#e9ecf2",
+ f:["İki hemisferi bağlayan en büyük komissür","Hemisferler arası bilgi aktarımı","Motor ve duyu bilgisinin eşgüdümü"],
+ s:"Yaklaşık 200 milyon aksondan oluşur. Önden arkaya rostrum, genu, gövde ve splenium bölümlerine ayrılır.",
+ k:"Kallozotomi sonrası \"ayrık beyin\" bulguları görülür (Sperry). Doğuştan yokluğu (agenezi) görece sık bir malformasyondur.",
+ b:"İki hemisfer arasındaki uzunlamasına yarığın derininde.",rel:[0,1],
+ q:["Ayrık beyin çalışmalarında kesilen yapı.","Splenium bu yapının arka bölümüdür.","İki hemisferi bağlayan en büyük komissür."],ftr:[]},
+{n:"Hipotalamus",l:"Hypothalamus",g:"Derin yapılar",c:"#ffe27a",
+ f:["Homeostaz: vücut ısısı, açlık, susuzluk","Sirkadiyen ritim (suprakiyazmatik çekirdek)","Hipofiz üzerinden hormon kontrolü"],
+ s:"Stres yanıtında hipotalamus-hipofiz-adrenal eksenini başlatır. Mamiller cisimler Papez devresinin bir durağıdır.",
+ k:"ADH eksikliği santral diyabetes insipidus yapar. Uyku, iştah ve ısı düzenlemesinde bozukluklar görülebilir.",
+ b:"Talamusun altında, üçüncü ventrikülün tabanı ve yan duvarlarında.",rel:[6,8,5],
+ q:["Suprakiyazmatik çekirdek bu yapıdadır.","Santral diyabetes insipidus bu yapının hasarıyla ilişkilidir.","Mamiller cisimler bu yapıya aittir.","Ventromedial çekirdeği tokluk, lateral çekirdeği açlık merkezidir."],ftr:["Ön hipotalamus ve preoptik bölge ısı artışına duyarlıdır; hasarında hipertermi gelişir. Arka hipotalamus hasarında hipotermi ya da poikilotermi görülür.", "Ventromedial çekirdek tokluk, lateral çekirdek açlık merkezidir.", "Paraventriküler ve supraoptik çekirdek hasarı diyabetes insipidus yapar."]}
+];
+const P=[
+{n:"Görme yolu",c:"#8fd8ff",pts:[[.12,-.33,.95],[.08,-.3,.55],[.0,-.27,.38],[.15,-.12,.05],[.16,-.05,-.12],[.3,-.05,-.4],[.25,.0,-.75],[.12,.02,-.98]],
+ d:"Retina → optik sinir → optik kiazma (nazal lifler çaprazlanır) → optik traktus → talamusun LGN'si → optik radyasyon → V1.",
+ k:"Hipofiz adenomu kiazmaya bastığında bitemporal hemianopi görülür.",rel:[6,3]},
+{n:"Kortikospinal yol",c:"#7fe0b4",pts:[[.38,.72,.0],[.32,.42,.05],[.2,.12,.05],[.12,-.15,-.05],[.06,-.45,-.2],[.03,-.75,-.28],[.0,-1.2,-.32]],
+ d:"Motor korteks (liflerin yaklaşık %30'u alan 4, %30'u alan 6–8, %40'ı parietal korteks) → korona radiata → iç kapsül arka bacağı → pedunkulus serebri → pons → medullada liflerin yaklaşık %90'ı decussatio pyramidum'da çaprazlaşır → lateral kortikospinal yol → ön boynuz.",
+ k:"Üst motor nöron hasarı: spastisite, hiperrefleksi, Babinski işareti. Alt motor nöron hasarı: flask paralizi, hiporefleksi, atrofi.",rel:[0,5]},
+{n:"Papez devresi",c:"#ff9fbf",loop:1,pts:[[.36,-.3,.02],[.25,-.05,-.4],[.08,.12,-.28],[.04,-.2,.12],[.1,-.02,.0],[.06,.38,-.05],[.05,.42,-.45],[.3,-.15,-.35]],
+ d:"Hipokampus → forniks → mamiller cisim → talamusun ön çekirdeği → singulat korteks → hipokampus. Duygu ve belleği birbirine bağlar.",
+ k:"Mamiller cisimlerin hasarı (Wernicke–Korsakoff) belleği bozar.",rel:[7,11,6]},
+{n:"Arka kolon – medial lemniskus",c:"#c9b3ff",pts:[[.02,-1.25,-.38],[.03,-.95,-.34],[.04,-.72,-.3],[.08,-.4,-.2],[.16,-.05,-.12],[.3,.3,-.12],[.42,.62,-.16]],
+ d:"Reseptör → spinal gangliyon (1. nöron) → fasikulus grasilis / kuneatus → bulbusta nükleus grasilis / kuneatus (2. nöron) → medial lemniskus çaprazı → talamus VPL (3. nöron) → postsantral girus (alan 3, 1, 2).",
+ k:"Şuurlu propriosepsiyon, vibrasyon ve iki nokta ayrımını taşır. T6 altı lifler grasilis, üstü kuneatus içinde gider. Hasarında duyusal ataksi görülür, Romberg testi pozitifleşir.",rel:[5,6,1]},
+{n:"Lateral spinotalamik yol",c:"#ffa07a",pts:[[.05,-1.25,-.26],[.06,-.95,-.24],[.07,-.7,-.2],[.1,-.38,-.12],[.15,-.05,-.1],[.32,.28,-.08],[.46,.55,-.2]],
+ d:"Serbest sinir uçları → spinal gangliyon (1. nöron) → arka boynuz, lamina I, IV, V (2. nöron) → aynı segmentte komissura alba anteriorda çaprazlaşır → lateral funikulus → talamus VPL (3. nöron) → postsantral girus.",
+ k:"Yüzeyel ağrı ve ısıyı taşır. Lifler girdiği segmentte çaprazlaştığından omurilik yarı kesisinde (Brown-Séquard) ağrı-ısı kaybı karşı tarafta, propriosepsiyon kaybı aynı taraftadır.",rel:[5,6,1]}
+];
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let store={m:R.map(()=>0),box:{}};
+try{const s=JSON.parse(localStorage.getItem("noroatlas")||"null");if(s&&s.m&&s.m.length===R.length)store=s}catch(e){}
+const save=()=>{try{localStorage.setItem("noroatlas",JSON.stringify(store))}catch(e){}};
+const REN=[
+{n:"Frontal lobe",g:"Cerebral lobes",
+ f:["Executive functions: planning, decision-making, impulse control","Voluntary movement: primary motor cortex (precentral gyrus)","Speech production: Broca's area, usually in the left hemisphere"],
+ s:"The prefrontal cortex runs working memory and attention. Dopaminergic input from the ventral tegmental area tunes these functions.",
+ k:"Damage can change personality and increase impulsivity. Motor cortex damage weakens the opposite side; damage to Broca's area causes non-fluent speech (Broca's aphasia).",
+ b:"The central sulcus separates it from the parietal lobe, the lateral (Sylvian) fissure from the temporal lobe.",
+ q:["Broca's area lies in this lobe.","The primary motor cortex (precentral gyrus) is here.","Planning and impulse control rely most on this lobe.","The paracentral lobule and frontal eye field are in this lobe."],ftr:["The primary motor cortex is Brodmann area 4, laid out as a body homunculus. Damage to area 4 alone causes contralateral flaccid paresis, worst for fine distal movements.", "Damage to the premotor cortex (6) and supplementary motor area can cause apraxia, akinesia and gait apraxia (freezing).", "When areas 4, 6 and 8 are damaged together, spastic paralysis develops.", "With frontal eye field damage the head and eyes deviate toward the lesion.", "Damage to the paracentral lobule causes urinary and faecal incontinence."]},
+{n:"Parietal lobe",g:"Cerebral lobes",
+ f:["Body sensation: primary somatosensory cortex (postcentral gyrus)","Spatial attention and body schema","Integrating vision, touch and movement"],
+ s:"The dorsal visual stream (the \"where / how\" pathway) runs through here and guides reaching toward what you see.",
+ k:"Right parietal damage causes left hemispatial neglect. Damage to the left angular gyrus causes Gerstmann syndrome (agraphia, acalculia, finger agnosia, left-right confusion).",
+ b:"Bounded by the central sulcus in front and the parieto-occipital sulcus behind.",
+ q:["The postcentral gyrus lies in this lobe.","Damage here can cause hemispatial neglect.","Gerstmann syndrome follows damage to this lobe.","Brodmann areas 3, 1, 2 are in this lobe."],ftr:["The primary somatosensory cortex is Brodmann areas 3, 1, 2; its sensory homunculus follows the motor one.", "Right (non-dominant) damage: neglect, constructional apraxia, astereognosis, loss of graphesthesia, impaired two-point discrimination.", "Left (dominant) damage: finger agnosia, left-right confusion, acalculia and agraphia, together Gerstmann syndrome."]},
+{n:"Temporal lobe",g:"Cerebral lobes",
+ f:["Hearing: primary auditory cortex (Heschl's gyrus)","Language comprehension: Wernicke's area, usually on the left","Object and face recognition; memory in its medial part"],
+ s:"The ventral visual stream (the \"what\" pathway) reaches the temporal lobe. The fusiform gyrus stands out in face recognition.",
+ k:"In Wernicke's aphasia speech is fluent but meaningless and comprehension is poor. Temporal lobe epilepsy is one of the most common focal epilepsies.",
+ b:"Below the lateral fissure, in the middle cranial fossa.",
+ q:["Heschl's gyrus (primary auditory cortex) lies in this lobe.","Wernicke's area is in this lobe.","The fusiform gyrus and face recognition belong to this lobe.","Brodmann areas 41–42 and 22 are in this lobe."],ftr:["The primary auditory cortex is Brodmann 41–42 (Heschl's gyrus). Right-sided damage loses rhythm and music perception (amusia).", "Wernicke's area is Brodmann 22; damage causes receptive aphasia.", "Damage to the arcuate fasciculus causes conduction aphasia: speech is impaired but comprehension is normal. Broca's and Wernicke's areas damaged together give global aphasia."]},
+{n:"Occipital lobe",g:"Cerebral lobes",
+ f:["Vision: primary visual cortex (V1)","Processing colour, motion and form (V2–V5)","A retinotopic map of the visual field"],
+ s:"V1 lines both banks of the calcarine sulcus. Each point of the visual field maps onto a specific point of cortex.",
+ k:"One-sided damage causes contralateral homonymous hemianopia, often with macular sparing. Damage on both sides causes cortical blindness.",
+ b:"The rearmost part of the brain, behind the parieto-occipital sulcus.",
+ q:["The calcarine sulcus and V1 are in this lobe.","Damage here causes homonymous hemianopia.","The retinotopic map of the visual field is found here.","Brodmann area 17 (striate cortex) is in this lobe."],ftr:["The primary visual cortex is Brodmann 17. Damage to the upper bank of the calcarine fissure gives a lower quadrantanopia, the lower bank an upper quadrantanopia.", "In cortical blindness the pupillary light reflex is preserved but light is not perceived.", "Damage to areas 18–19 causes visuospatial agnosia. If visual and association areas are damaged together, Anton syndrome follows: the patient denies being blind."]},
+{n:"Cerebellum",g:"Hindbrain",
+ f:["Coordination and timing of movement","Balance and posture","Motor learning"],
+ s:"Purkinje cells are the only output of the cerebellar cortex and they are inhibitory (GABA). Climbing fibres carry error signals.",
+ k:"Damage causes ataxia, dysmetria, intention tremor and nystagmus. Signs appear on the same side as the lesion.",
+ b:"In the posterior cranial fossa, below the occipital lobe and behind the brainstem.",
+ q:["Purkinje cells are found here.","Damage here causes intention tremor and ataxia.","Its lesions cause signs on the same side.","Flocculonodular lobe damage causes truncal ataxia; which structure is it part of?"],ftr:["Anterior lobe (spinocerebellum) syndrome: leg and gait ataxia, inability to heel-toe walk, dysarthria. Seen in chronic alcoholism and B12 deficiency.", "Flocculonodular lobe (vestibulocerebellum) syndrome: truncal ataxia, wide base of support, increased postural sway, nystagmus and vertigo.", "Posterior lobe (cerebrocerebellum) syndrome: intention tremor, dysmetria and dysdiadochokinesia in the arm."]},
+{n:"Brainstem",g:"Hindbrain",
+ f:["Control of breathing and heart rhythm (medulla)","Wakefulness: reticular formation","Most cranial nerve nuclei (III–XII)"],
+ s:"Made of the midbrain, pons and medulla oblongata. Every pathway between cortex and spinal cord passes through it.",
+ k:"Crossed syndromes give a cranial nerve sign on one side and body signs on the other. Ventral pontine damage can cause locked-in syndrome.",
+ b:"Runs from below the thalamus down to the spinal cord.",
+ q:["The reticular formation and wakefulness belong to this structure.","Locked-in syndrome follows damage here.","Most cranial nerve nuclei lie here.","The pyramidal decussation lies within this structure."],ftr:["The reticular formation affects wakefulness, muscle tone and posture.", "About 90% of pyramidal fibres cross at the pyramidal decussation in the medulla.", "Cerebellopontine angle tumours can cause ipsilateral vertigo, tinnitus, hearing loss, facial palsy and dysphagia."]},
+{n:"Thalamus",g:"Deep structures",
+ f:["Relays sensory information to the cortex (except smell)","LGN vision, MGN hearing, VPL/VPM body and face sensation","Sleep, wakefulness and attention"],
+ s:"Thalamocortical loops generate sleep spindles and cortical rhythms.",
+ k:"Thalamic pain syndrome (Dejerine–Roussy) can follow a thalamic stroke.",
+ b:"On both sides of the third ventricle; most of the diencephalon.",
+ q:["The lateral geniculate nucleus (LGN) is part of this structure.","It relays every sense except smell to the cortex.","Dejerine–Roussy syndrome follows damage here.","The thalamic hand posture follows damage here."],ftr:["At the thalamic level sensations are felt but not discriminated: heat is noticed, but not where. The cortex does the discrimination.", "Thalamic syndrome: contralateral hyperaesthesia and spontaneous pain that resists analgesics.", "Thalamic hand: wrist flexed and pronated, MCP joints flexed, IP joints extended."]},
+{n:"Hippocampus",g:"Deep structures",
+ f:["Forming and consolidating new episodic memories","Spatial memory and navigation","Contextual learning"],
+ s:"Long-term potentiation (LTP) was first shown here. Place cells fire according to where the animal is.",
+ k:"It is affected early in Alzheimer's disease. Damage on both sides causes anterograde amnesia (the case of H.M.).",
+ b:"Medial temporal lobe, on the floor of the lateral ventricle's inferior horn.",
+ q:["Place cells are found here.","The structure removed in H.M., causing anterograde amnesia.","LTP was first shown in this structure.","Medial temporal structure: left side verbal, right side visual memory."],ftr:["After damage, short-term memory cannot be converted into long-term memory; learning new information becomes very hard.", "Left hippocampal damage affects mostly verbal memory, right-sided damage visual memory."]},
+{n:"Amygdala",g:"Deep structures",
+ f:["Threat appraisal and fear","Emotional learning (fear conditioning)","Strengthening emotional memories"],
+ s:"Through its outputs to the hypothalamus and brainstem it triggers the stress response.",
+ k:"Damage on both sides contributes to features of Klüver–Bucy syndrome. It is found overactive in anxiety disorders.",
+ b:"Anteromedial temporal lobe, just in front of the hippocampus.",
+ q:["The structure at the centre of fear conditioning.","It lies just in front of the hippocampus.","Damage on both sides contributes to Klüver–Bucy features.","The structure that triggers learned autonomic fear responses."],ftr:["It drives the outward expression of emotion and produces learned autonomic responses (palpitations, sweating, fast breathing).", "Anatomically counted with the basal ganglia, functionally part of the limbic system."]},
+{n:"Basal ganglia",g:"Deep structures",
+ f:["Starting and selecting movements","Habit learning","Reward and motivation"],
+ s:"The direct pathway facilitates movement, the indirect pathway suppresses it. Dopamine from the substantia nigra sets the balance.",
+ k:"Parkinson's disease destroys dopamine neurons of the substantia nigra. In Huntington's disease the caudate nucleus atrophies early.",
+ b:"Caudate, putamen and globus pallidus, on either side of the internal capsule.",
+ q:["Made up of the caudate, putamen and globus pallidus.","It atrophies early in Huntington's disease.","The direct and indirect pathways are defined in this circuit.","Hemiballismus and Parkinson's are diseases of this circuit."],ftr:["It sets muscle tone and runs learned motor programmes (walking, cycling) automatically.", "Hypokinetic picture, Parkinson's: akinesia and bradykinesia, masked face, flexed posture, small quick steps, balance problems.", "Damage to the subthalamic nucleus causes contralateral hemiballismus: sudden, violent, proximal involuntary movements."]},
+{n:"Corpus callosum",g:"Deep structures",
+ f:["The largest commissure joining the two hemispheres","Transfer of information between hemispheres","Coordinating motor and sensory information"],
+ s:"It holds about 200 million axons. From front to back: rostrum, genu, body and splenium.",
+ k:"Split-brain findings follow callosotomy (Sperry). Its congenital absence (agenesis) is a relatively common malformation.",
+ b:"Deep in the longitudinal fissure between the two hemispheres.",
+ q:["The structure cut in split-brain studies.","The splenium is the back of this structure.","The largest commissure joining the two hemispheres."],ftr:[]},
+{n:"Hypothalamus",g:"Deep structures",
+ f:["Homeostasis: body temperature, hunger, thirst","Circadian rhythm (suprachiasmatic nucleus)","Hormone control through the pituitary"],
+ s:"It starts the hypothalamic-pituitary-adrenal axis in the stress response. The mammillary bodies are a stop on the Papez circuit.",
+ k:"ADH deficiency causes central diabetes insipidus. Sleep, appetite and temperature regulation can be disturbed.",
+ b:"Below the thalamus, in the floor and side walls of the third ventricle.",
+ q:["The suprachiasmatic nucleus is in this structure.","Central diabetes insipidus follows damage here.","The mammillary bodies belong to this structure.","Its ventromedial nucleus is the satiety centre, its lateral nucleus the hunger centre."],ftr:["The anterior hypothalamus and preoptic area respond to heat; damage causes hyperthermia. Posterior damage causes hypothermia or poikilothermia.", "The ventromedial nucleus is the satiety centre, the lateral nucleus the hunger centre.", "Damage to the paraventricular and supraoptic nuclei causes diabetes insipidus."]}];
+const PEN=[
+{n:"Visual pathway",d:"Retina → optic nerve → optic chiasm (nasal fibres cross) → optic tract → LGN of the thalamus → optic radiation → V1.",k:"A pituitary adenoma pressing on the chiasm causes bitemporal hemianopia."},
+{n:"Corticospinal tract",d:"Motor cortex (about 30% of fibres from area 4, 30% from areas 6–8, 40% from parietal cortex) → corona radiata → posterior limb of the internal capsule → cerebral peduncle → pons → about 90% of fibres cross at the pyramidal decussation in the medulla → lateral corticospinal tract → anterior horn.",k:"Upper motor neuron damage: spasticity, hyperreflexia, Babinski sign. Lower motor neuron damage: flaccid paralysis, hyporeflexia, atrophy."},
+{n:"Papez circuit",d:"Hippocampus → fornix → mammillary body → anterior nucleus of the thalamus → cingulate cortex → hippocampus. It links emotion and memory.",k:"Damage to the mammillary bodies (Wernicke–Korsakoff) impairs memory."},
+{n:"Dorsal column – medial lemniscus",d:"Receptor → spinal ganglion (1st neuron) → fasciculus gracilis / cuneatus → nucleus gracilis / cuneatus in the medulla (2nd neuron) → crosses as the medial lemniscus → thalamic VPL (3rd neuron) → postcentral gyrus (areas 3, 1, 2).",k:"Carries conscious proprioception, vibration and two-point discrimination. Fibres from below T6 run in the gracilis, from above in the cuneatus. Damage causes sensory ataxia and a positive Romberg test."},
+{n:"Lateral spinothalamic tract",d:"Free nerve endings → spinal ganglion (1st neuron) → dorsal horn, laminae I, IV, V (2nd neuron) → crosses in the anterior white commissure at the same segment → lateral funiculus → thalamic VPL (3rd neuron) → postcentral gyrus.",k:"Carries superficial pain and temperature. Because fibres cross at their entry segment, a spinal cord hemisection (Brown-Séquard) loses pain and temperature on the opposite side and proprioception on the same side."}];
+const T={
+tr:{sub:"nöroanatomi ve nörobilim",explore:"Keşfet",quiz:"Sınav",cards:"Kartlar",mastery:"Ustalık",free:"Serbest",left:"Sol",top:"Üst",front:"Ön",right:"Sağ",
+ lCortex:"Korteks",lDeep:"Derin yapılar",lPaths:"Yollar",lSeg:"Bölge renkleri",lSlice:"Kesit",lSpin:"Kendiliğinden dön",axial:"Aksiyel",coronal:"Koronal",sagittal:"Sagital",
+ hint:"Sürükle: döndür · Kaydır: yakınlaş · Tıkla: incele",cutLabel:"Kesit düzeyi",paths:"Yollar",brain12:"Beyin, 12 yapı",pathSub:"Yol, iki hemisferde",hoverHint:"Bir yapının üstüne gel, incelemek için tıkla",
+ nsPath:"Nörobilim · yol",pulses:"Işık atımları bilginin akış yönünü gösterir",route:"Güzergâh",clinic:"Klinik bağlantı",passes:"Geçtiği yapılar",whole:"Tüm beyin",
+ start:"Başlarken",pick:"Bir yapı seç",pickSub:"12 yapı ve 5 yol; işlev, nörobilim, klinik ve ders notu bilgileriyle",how:"Nasıl çalışır",
+ howL:["Modelde ya da soldaki listede bir yapıya tıkla, kamera ona uçar.","Derin yapılar katmanı korteksi cama çevirir; talamus, hipokampus ve diğerleri görünür.","Kesit aracı modeli aksiyel, koronal ya da sagital düzlemde keser.","Sınav ve Kartlar sekmeleri ustalık noktalarını doldurur."],
+ suggest:"Önerilen başlangıç",startQuiz:"Kısa sınav başlat",disclaimer:"Bilgiler ders özeti düzeyindedir; model şematiktir, ölçek gerçeğe yakındır ama birebir değildir.",
+ roles:"Görevleri",notes:"Ders notlarından (FTR)",ns:"Nörobilim",where:"Konumu",related:"İlgili yapılar",study:"Bu yapıyı çalış",roundDone:"Tur bitti",result:"Sonuç",bestStreak:"En uzun seri",newRound:"Yeni tur",
+ weakFirst:"Yeni tur önce en az çalıştığın yapıları sorar.",clickModel:"Modelde doğru yapıya tıkla",chooseRight:"Doğru yapıyı seç",question:"Soru",points:"Puan",streak:"Seri",
+ findIt:"Modelde bul:",deepOn:"Derin yapılar katmanı açıldı, korteks cam gibi görünüyor.",rotate:"Modeli döndürerek arayabilirsin.",skip:"Atla",next:"Sonraki",correct:"Doğru.",
+ thisIs:n=>"Bu "+n+". ",answerIs:n=>"Doğru cevap: "+n+" (modelde işaretli).",whichPath:"Bu güzergâh hangi yolu tarif ediyor?",markedOnModel:"Cevap modelde işaretli",thinkFirst:"Önce düşün, sonra çevir",
+ focus:"Odak",deck:n=>"Tüm deste · "+n+" kart",box:"Kutu",again:"Tekrar",hard:"Zordu",know:"Biliyorum",show:"Cevabı göster",backDeck:"Tüm desteye dön",
+ leitner:"Leitner yöntemi: bildiğin kart bir üst kutuya çıkar ve daha seyrek gelir, bilemediğin ilk kutuya döner. İlerlemen bu tarayıcıda saklanır.",
+ isThis:"Bu yapı mı?",clickSel:"Seçmek için tıkla",clickInspect:"tıkla: incele"},
+en:{sub:"neuroanatomy and neuroscience",explore:"Explore",quiz:"Quiz",cards:"Cards",mastery:"Mastery",free:"Free",left:"Left",top:"Top",front:"Front",right:"Right",
+ lCortex:"Cortex",lDeep:"Deep structures",lPaths:"Pathways",lSeg:"Region colours",lSlice:"Slice",lSpin:"Auto-rotate",axial:"Axial",coronal:"Coronal",sagittal:"Sagittal",
+ hint:"Drag: rotate · Scroll: zoom · Click: inspect",cutLabel:"Slice level",paths:"Pathways",brain12:"Brain, 12 structures",pathSub:"Pathway, in both hemispheres",hoverHint:"Hover a structure, click to inspect it",
+ nsPath:"Neuroscience · pathway",pulses:"Light pulses show the direction information flows",route:"Route",clinic:"Clinical link",passes:"Structures it passes",whole:"Whole brain",
+ start:"Getting started",pick:"Pick a structure",pickSub:"12 structures and 5 pathways, with function, neuroscience, clinical and lecture-note detail",how:"How it works",
+ howL:["Click a structure on the model or in the list on the left and the camera flies to it.","The deep structures layer turns the cortex to glass so the thalamus, hippocampus and the rest show.","The slice tool cuts the model in the axial, coronal or sagittal plane.","The Quiz and Cards tabs fill your mastery dots."],
+ suggest:"Good places to start",startQuiz:"Start a short quiz",disclaimer:"Notes are at lecture-summary level; the model is schematic, close to real proportions but not exact.",
+ roles:"What it does",notes:"From the lecture notes (PT)",ns:"Neuroscience",where:"Where it is",related:"Related structures",study:"Study this structure",roundDone:"Round complete",result:"Result",bestStreak:"Longest streak",newRound:"New round",
+ weakFirst:"A new round asks about your weakest structures first.",clickModel:"Click the right structure on the model",chooseRight:"Choose the right structure",question:"Question",points:"Score",streak:"Streak",
+ findIt:"Find on the model:",deepOn:"Deep structures are on; the cortex looks like glass.",rotate:"Rotate the model to search.",skip:"Skip",next:"Next",correct:"Correct.",
+ thisIs:n=>"That's the "+n+". ",answerIs:n=>"Right answer: "+n+" (marked on the model).",whichPath:"Which pathway does this route describe?",markedOnModel:"Answer marked on the model",thinkFirst:"Think first, then flip",
+ focus:"Focus",deck:n=>"Full deck · "+n+" cards",box:"Box",again:"Again",hard:"Hard",know:"Got it",show:"Show answer",backDeck:"Back to full deck",
+ leitner:"Leitner system: a card you know moves up a box and comes back less often; one you miss returns to box 1. Your progress is saved in this browser.",
+ isThis:"This one?",clickSel:"Click to choose",clickInspect:"click to inspect"}};
+let lang=store.lang==="en"?"en":"tr";
+const t=k=>T[lang][k];
+const D=i=>lang==="en"?Object.assign({},R[i],REN[i]):R[i];
+const DP=i=>lang==="en"?Object.assign({},P[i],PEN[i]):P[i];
+const S={mode:"explore",sel:-1,path:-1,hover:-1,layers:{cortex:1,deep:0,paths:0,seg:0,slice:0,spin:1},plane:0,cut:.1};
+
+// ---------- geometry ----------
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const blobs=[
+ {c:[-.48,.12,0],r:[.55,.68,1.05],k:"h"},{c:[.48,.12,0],r:[.55,.68,1.05],k:"h"},
+ {c:[-.66,-.28,.18],r:[.3,.28,.62],k:"t"},{c:[.66,-.28,.18],r:[.3,.28,.62],k:"t"},
+ {c:[0,-.55,-.78],r:[.62,.3,.38],k:"c"},{c:[0,-.72,-.25],r:[.17,.55,.18],k:"b"}];
+const fold=(x,y,z)=>Math.sin(12*x+3.5*Math.sin(7*z)+2*Math.sin(9*y))*Math.sin(13*z+3*Math.sin(8*y))*Math.sin(11*y+2.5*Math.sin(8*x)+1.5*Math.sin(10*z));
+const pos=[],reg=[],sd=[],rid=[],nrm=[];
+function add(x,y,z,r,ri,n){pos.push(x,y,z);reg.push(r);sd.push(rnd());rid.push(ri);n?nrm.push(n[0],n[1],n[2]):nrm.push(0,0,0)}
+let tries=0;
+while(pos.length/3<72000&&tries<6e6){tries++;
+ const x=(rnd()*2-1)*1.15,y=rnd()*2.1-1.3,z=(rnd()*2-1)*1.15;
+ const g=fold(x,y,z);let m=9,bi=-1;
+ for(let i=0;i<blobs.length;i++){const b=blobs[i];let e=((x-b.c[0])/b.r[0])**2+((y-b.c[1])/b.r[1])**2+((z-b.c[2])/b.r[2])**2;
+  e*=b.k==="c"?1+.05*Math.sin(y*70+z*8):b.k==="b"?1:1-.07*g;if(e<m){m=e;bi=i}}
+ if(m<.9||m>1)continue;
+ const b=blobs[bi];if((b.k==="h"||b.k==="t")&&Math.abs(x)<.035)continue;
+ let r;if(b.k==="c")r=4;else if(b.k==="b")r=5;else if(b.k==="t"||(y<-.12&&Math.abs(x)>.35&&z>-.5))r=2;else if(z<-.62+.08*y)r=3;else if(z>.2-.35*y)r=0;else r=1;
+ const nx=(x-b.c[0])/b.r[0]**2,ny=(y-b.c[1])/b.r[1]**2,nz=(z-b.c[2])/b.r[2]**2,nl=Math.hypot(nx,ny,nz);
+ add(x,y,z,r,b.k==="c"?.5+.5*Math.abs(Math.sin(y*70)):Math.min(1,(1-Math.abs(g))*1.15),[nx/nl,ny/nl,nz/nl]);}
+function vol(c,rr,n,r){for(let i=0;i<n;){const x=rnd()*2-1,y=rnd()*2-1,z=rnd()*2-1;if(x*x+y*y+z*z>1)continue;add(c[0]+x*rr[0],c[1]+y*rr[1],c[2]+z*rr[2],r,.4+.6*rnd());i++}}
+for(const s of[-1,1]){
+ vol([s*.14,-.02,-.12],[.13,.11,.2],1300,6);
+ vol([s*.42,-.33,.36],[.08,.08,.09],500,8);
+ vol([s*.25,.05,.18],[.1,.15,.26],1500,9);
+ for(let i=0;i<1300;i++){const u=rnd(),a=rnd()*6.283,rr=.055*Math.sqrt(rnd())*(1.2-u*.5);
+  add(s*(.42-.1*u)+Math.cos(a)*rr,-.32+.25*u**1.6+Math.sin(a)*rr,.26-.62*u,7,.4+.6*rnd())}}
+for(let i=0;i<2600;i++){const u=rnd(),x=(rnd()*2-1)*.34;const th=.035+.04*(u<.15||u>.85?1:0);
+ add(x,.2+.16*Math.sin(Math.PI*u)-x*x*.6+(rnd()-.5)*th,-.6+1.12*u,10,.5+.5*rnd())}
+vol([0,-.22,.08],[.08,.06,.09],500,11);
+const N=pos.length/3,P32=new Float32Array(pos);
+const cent=R.map(()=>[0,0,0,0]);
+for(let i=0;i<N;i++){const c=cent[reg[i]];c[0]+=P32[i*3];c[1]+=P32[i*3+1];c[2]+=P32[i*3+2];c[3]++}
+cent.forEach(c=>{c[0]/=c[3];c[1]/=c[3];c[2]/=c[3]});
+cent[0][0]=-.45;cent[1][0]=-.4;cent[2][0]=-.68;cent[3][0]=-.35;cent[6][0]=-.14;cent[7][0]=-.4;cent[8][0]=-.42;cent[9][0]=-.25;
+cent[0][1]+=.15;cent[1][1]+=.25;
+
+// ---------- three ----------
+const cv=$("#gl"),vw=$("#viewer");
+const rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});rd.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.05,50);cam.position.set(3.9,.9,2.5);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.minDistance=1.3;ctl.maxDistance=7;ctl.target.set(0,-.1,0);ctl.enablePan=false;
+const grp=new THREE.Group();scene.add(grp);
+const geo=new THREE.BufferGeometry();
+geo.setAttribute("position",new THREE.BufferAttribute(P32,3));
+geo.setAttribute("aReg",new THREE.BufferAttribute(new Float32Array(reg),1));
+geo.setAttribute("aSeed",new THREE.BufferAttribute(new Float32Array(sd),1));
+geo.setAttribute("aRidge",new THREE.BufferAttribute(new Float32Array(rid),1));
+geo.setAttribute("aN",new THREE.BufferAttribute(new Float32Array(nrm),3));
+const U={uTime:{value:0},uHover:{value:-1},uSel:{value:-1},uGlass:{value:1},uSeg:{value:0},uPix:{value:13*Math.min(2,devicePixelRatio)},
+ uVis:{value:R.map((r,i)=>i>5&&i<12?0:1)},uCol:{value:R.map(r=>new THREE.Color(r.c))},uClip:{value:new THREE.Vector4(0,1,0,.1)},uClipOn:{value:0}};
+const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+vertexShader:`attribute float aReg,aSeed,aRidge;attribute vec3 aN;uniform float uTime,uHover,uSel,uGlass,uSeg,uPix,uClipOn;uniform float uVis[12];uniform vec3 uCol[12];uniform vec4 uClip;varying vec3 vC;varying float vA;
+void main(){int r=int(aReg+.5);float vis=uVis[r];if(uClipOn>.5&&dot(position,uClip.xyz)>uClip.w)vis=0.;
+float wave=pow(.5+.5*sin(dot(position,vec3(.35,1.,.55))*9.-uTime*1.5+aSeed*.7),8.);float tw=.65+.35*sin(uTime*2.3+aSeed*40.);
+float hi=step(abs(aReg-uHover),.4),se=step(abs(aReg-uSel),.4);float gl=r<4?uGlass:1.;
+vec3 base=mix(vec3(.6,.72,.98),uCol[r],.22+uSeg*.7);vC=mix(base,uCol[r]*1.25+.12,max(hi,se));
+float rr=aRidge*aRidge*aRidge;float a=((.1+.7*rr)*tw+wave*(.25+.7*rr))*gl+(hi*.45+se*.75)*(.35+.65*aRidge);vA=a*vis;
+vec4 mv=modelViewMatrix*vec4(position,1.);if(dot(aN,aN)>.5){vec3 vn=normalize(normalMatrix*aN);float f=abs(dot(vn,normalize(-mv.xyz)));vA*=mix(.18,1.,smoothstep(.05,.6,f));}gl_Position=projectionMatrix*mv;gl_PointSize=vis*uPix*(1.+wave*.7+(hi+se)*.35)/-mv.z;}`,
+fragmentShader:`varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d);a*=a*vA;gl_FragColor=vec4(vC*a,a);}`});
+const brain=new THREE.Points(geo,mat);grp.add(brain);
+// dust
+{const n=1400,a=new Float32Array(n*3),s=new Float32Array(n);for(let i=0;i<n;i++){const r=2+rnd()*3,t=rnd()*6.283,p=Math.acos(rnd()*2-1);a[i*3]=r*Math.sin(p)*Math.cos(t);a[i*3+1]=r*Math.cos(p)*.7;a[i*3+2]=r*Math.sin(p)*Math.sin(t);s[i]=rnd()}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(a,3));g.setAttribute("aSeed",new THREE.BufferAttribute(s,1));
+ scene.add(new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{uTime:U.uTime},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`attribute float aSeed;uniform float uTime;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vA=.25+.25*sin(uTime*1.3+aSeed*50.);gl_PointSize=(1.+aSeed*2.)*${Math.min(2,devicePixelRatio).toFixed(1)};}`,
+ fragmentShader:`varying float vA;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.7,.8,1.)*vA,1.)*smoothstep(.5,0.,d);}`})))}
+// pathways
+const pathObjs=P.map((p,pi)=>{const g=new THREE.Group();
+ for(const s of[-1,1]){const curve=new THREE.CatmullRomCurve3(p.pts.map(v=>new THREE.Vector3(v[0]*s,v[1],v[2])),!!p.loop);
+  const n=420,a=new Float32Array(n*3),t=new Float32Array(n);for(let i=0;i<n;i++){const v=curve.getPoint(i/n);a[i*3]=v.x;a[i*3+1]=v.y;a[i*3+2]=v.z;t[i]=i/n}
+  const bg=new THREE.BufferGeometry();bg.setAttribute("position",new THREE.BufferAttribute(a,3));bg.setAttribute("aT",new THREE.BufferAttribute(t,1));
+  g.add(new THREE.Points(bg,new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uC:{value:new THREE.Color(p.c)},uOn:{value:.5}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute float aT;uniform float uTime;varying float vP;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vP=pow(fract(aT*3.-uTime*.35),6.);gl_PointSize=(7.+vP*12.)/-mv.z*${Math.min(2,devicePixelRatio).toFixed(1)};}`,
+  fragmentShader:`uniform vec3 uC;uniform float uOn;varying float vP;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d)*(.25+vP)*uOn;gl_FragColor=vec4(uC*a,a);}`})))}
+ g.visible=false;grp.add(g);return g});
+// slice plane
+const planeM=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({color:0x8fd8ff,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false}));
+const planeE=new THREE.LineSegments(new THREE.EdgesGeometry(planeM.geometry),new THREE.LineBasicMaterial({color:0x8fd8ff,transparent:true,opacity:.5}));
+planeM.add(planeE);planeM.visible=false;grp.add(planeM);
+
+function size(){const w=vw.clientWidth,h=vw.clientHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1.1?Math.min(62,38*1.1/cam.aspect):38;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(vw);size();
+
+// ---------- picking ----------
+const ray=new THREE.Raycaster();ray.params.Points.threshold=.03;const mouse=new THREE.Vector2();let mxy=null,down=null;
+function pick(){if(!mxy)return -1;const r=cv.getBoundingClientRect();mouse.set((mxy[0]-r.left)/r.width*2-1,-(mxy[1]-r.top)/r.height*2+1);ray.setFromCamera(mouse,cam);
+ const hits=ray.intersectObject(brain);const vis=U.uVis.value,cl=U.uClip.value;
+ for(const h of hits){const i=h.index,r=reg[i];if(!vis[r])continue;if(S.layers.deep&&r<4)continue;
+  if(U.uClipOn.value&&P32[i*3]*cl.x+P32[i*3+1]*cl.y+P32[i*3+2]*cl.z>cl.w)continue;return r}return -1}
+cv.addEventListener("pointermove",e=>{mxy=[e.clientX,e.clientY]});
+cv.addEventListener("pointerleave",()=>{mxy=null;S.hover=-1;$("#tip").style.display="none"});
+cv.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY];spinHold=performance.now()});
+cv.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;mxy=[e.clientX,e.clientY];const r=pick();if(r>=0)onPick(r)});
+let spinHold=0;
+
+// ---------- layers & views ----------
+function applyLayers(){const L=S.layers;
+ for(let i=0;i<12;i++)U.uVis.value[i]=i<4?L.cortex:i<6?1:L.deep;
+ U.uGlass.value=L.deep?.16:1;U.uSeg.value=L.seg;
+ pathObjs.forEach((g,i)=>{g.visible=!!L.paths||S.path===i;g.children.forEach(c=>c.material.uniforms.uOn.value=S.path===i?1:S.path<0?.6:.18)});
+ $("#slice").hidden=!L.slice;U.uClipOn.value=L.slice;planeM.visible=!!L.slice;
+ document.querySelectorAll("#tools button").forEach(b=>b.setAttribute("aria-pressed",!!L[b.dataset.l]));
+ if(L.slice)setPlane()}
+const NRM=[[0,1,0],[0,0,1],[1,0,0]];
+function setPlane(){const n=NRM[S.plane];U.uClip.value.set(n[0],n[1],n[2],S.cut);
+ planeM.position.set(n[0]*S.cut,n[1]*S.cut,n[2]*S.cut);planeM.rotation.set(S.plane===0?-Math.PI/2:0,S.plane===2?Math.PI/2:0,0);drawSlice()}
+const sc=$("#sc"),sx=sc.getContext("2d");
+function drawSlice(){const W=sc.width,n=NRM[S.plane];sx.fillStyle="#000";sx.fillRect(0,0,W,W);
+ sx.strokeStyle="rgba(143,216,255,.25)";sx.beginPath();sx.arc(W/2,W/2,W*.46,0,7);sx.stroke();
+ const L=S.layers;
+ for(let i=0;i<N;i++){const x=P32[i*3],y=P32[i*3+1],z=P32[i*3+2],d=x*n[0]+y*n[1]+z*n[2]-S.cut;if(Math.abs(d)>.025)continue;const r=reg[i];if(!U.uVis.value[r]&&!(r<4))continue;
+  let u,v;if(S.plane===0){u=x;v=-z}else if(S.plane===1){u=x;v=-y}else{u=z;v=-y}
+  sx.fillStyle=(r===S.sel||r===S.hover)?R[r].c:(L.seg||r>5?R[r].c+"aa":"rgba(200,215,245,.55)");
+  sx.fillRect(W/2+u*W*.4-1.2,W/2+v*W*.4-1.2,2.4,2.4)}
+ sx.fillStyle="#8b91a1";sx.font="20px Geist,sans-serif";sx.fillText(S.plane===2?(lang==="en"?"A":"Ö"):"R",10,W/2+6);sx.fillText(S.plane===2?(lang==="en"?"P":"A"):"L",W-24,W/2+6)}
+document.querySelectorAll("#tools button").forEach(b=>b.onclick=()=>{const k=b.dataset.l;S.layers[k]=S.layers[k]?0:1;if(k==="deep"&&!S.layers.deep&&S.sel>5)select(-1);applyLayers()});
+document.querySelectorAll("#planes button").forEach(b=>b.onclick=()=>{S.plane=+b.dataset.p;document.querySelectorAll("#planes button").forEach(x=>x.setAttribute("aria-pressed",x===b));setPlane()});
+$("#cut").oninput=e=>{S.cut=e.target.value/100*.95;setPlane()};
+let fly=null;
+const VIEWS={free:[3.9,.9,2.5],left:[-3.6,.2,0],top:[0,3.8,.01],front:[0,.15,3.7],right:[3.6,.2,0]};
+document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#views button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ grp.rotation.y=0;if(b.dataset.v!=="free"){S.layers.spin=0;applyLayers()}fly={p:new THREE.Vector3(...VIEWS[b.dataset.v]),t:new THREE.Vector3(0,-.1,0)}});
+function flyTo(r){if(r<0){fly={p:cam.position.clone().sub(ctl.target).setLength(3.7).add(new THREE.Vector3(0,-.1,0)),t:new THREE.Vector3(0,-.1,0)};return}
+ const c=new THREE.Vector3(...cent[r]).applyMatrix4(grp.matrixWorld);const t=c.clone().multiplyScalar(.55);
+ const dir=cam.position.clone().sub(ctl.target).normalize();if(r!==10&&r!==11&&r!==4&&r!==5){const out=c.clone().setY(0).normalize();dir.lerp(out,.5).normalize()}
+ fly={p:t.clone().add(dir.multiplyScalar(r>5?2.1:2.6)),t}}
+
+// ---------- UI ----------
+function pips(i){return`<span class="pips">${[0,1,2].map(k=>`<i class="${store.m[i]>k?"f":""}"></i>`).join("")}</span>`}
+const chip=i=>`<button data-r="${i}">${D(i).n}</button>`;
+function renderList(){const gs=[...new Set(R.map((_,i)=>D(i).g))];
+ $("#list").innerHTML=gs.map(g=>`<div class="grp"><p class="h">${g}</p>${R.map((_,i)=>{const r=D(i);return r.g!==g?"":`<button data-r="${i}" class="${S.sel===i?"on":""}"><span class="dot" style="background:${r.c}"></span><span class="nm">${r.n}</span>${pips(i)}</button>`}).join("")}</div>`).join("")
+ +`<div class="grp"><p class="h">${t("paths")}</p>${P.map((_,i)=>`<button data-p="${i}" class="${S.path===i?"on":""}"><span class="dot" style="background:${P[i].c}"></span><span class="nm">${DP(i).n}</span></button>`).join("")}</div>`;
+ document.querySelectorAll("#list [data-r]").forEach(b=>b.onclick=()=>{if(S.mode!=="explore")setMode("explore");select(+b.dataset.r)});
+ document.querySelectorAll("#list [data-p]").forEach(b=>b.onclick=()=>{if(S.mode!=="explore")setMode("explore");selectPath(+b.dataset.p)});
+ const tot=store.m.reduce((a,b)=>a+b,0)/(R.length*3)*100;$("#pbar").style.width=tot+"%";$("#ptxt").textContent=lang==="en"?Math.round(tot)+"%":"%"+Math.round(tot)}
+function select(r){S.sel=r;S.path=-1;if(r>5&&!S.layers.deep)S.layers.deep=1;if(r>=0&&r<4&&S.layers.deep)S.layers.deep=0;if(r>=0)S.layers.spin=0;applyLayers();flyTo(r);renderList();if(S.mode==="explore")renderExplore()}
+function selectPath(p){S.path=p;S.sel=-1;S.layers.deep=1;S.layers.spin=0;applyLayers();flyTo(-1);renderList();renderExplore()}
+function onPick(r){if(S.mode==="quiz")return quizPick(r);if(S.mode==="cards")return;select(r)}
+function renderExplore(){const el=$("#panel");
+ $("#vt").textContent=S.sel>=0?D(S.sel).n:S.path>=0?DP(S.path).n:t("brain12");
+ $("#vs").textContent=S.sel>=0?D(S.sel).g:S.path>=0?t("pathSub"):t("hoverHint");
+ if(S.path>=0){const p=DP(S.path);el.innerHTML=`<div class="kick"><span class="dot" style="background:${P[S.path].c}"></span>${t("nsPath")}</div><h2>${p.n}</h2><p class="lat">${t("pulses")}</p>
+  <div class="sec"><p class="h">${t("route")}</p><p>${p.d}</p></div><div class="sec"><p class="h">${t("clinic")}</p><p>${p.k}</p></div>
+  <div class="sec"><p class="h">${t("passes")}</p><div class="chips">${P[S.path].rel.map(chip).join("")}</div></div>
+  <div class="row"><button class="btn" id="back">${t("whole")}</button></div>`}
+ else if(S.sel<0){el.innerHTML=`<div class="kick">${t("start")}</div><h2>${t("pick")}</h2><p class="lat">${t("pickSub")}</p>
+  <div class="sec"><p class="h">${t("how")}</p><ul>${t("howL").map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  <div class="sec"><p class="h">${t("suggest")}</p><div class="chips">${[0,6,7,4].map(chip).join("")}</div></div>
+  <div class="row"><button class="btn pri" id="goq">${t("startQuiz")}</button></div><p class="note">${t("disclaimer")}</p>`}
+ else{const r=D(S.sel);el.innerHTML=`<div class="kick"><span class="dot" style="background:${r.c}"></span>${r.g}</div><h2>${r.n}</h2><p class="lat">${r.l}</p>
+  <div class="sec"><p class="h">${t("roles")}</p><ul>${r.f.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  <div class="sec"><p class="h">${t("ns")}</p><p>${r.s}</p></div>
+  <div class="sec"><p class="h">${t("clinic")}</p><p>${r.k}</p></div>
+  ${r.ftr.length?`<div class="sec ftr"><p class="h">${t("notes")}</p><ul>${r.ftr.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+  <div class="sec"><p class="h">${t("where")}</p><p>${r.b}</p></div>
+  <div class="sec"><p class="h">${t("related")}</p><div class="chips">${r.rel.map(chip).join("")}</div></div>
+  <div class="row"><button class="btn" id="back">${t("whole")}</button><button class="btn pri" id="goc">${t("study")}</button></div>`}
+ el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>select(+b.dataset.r));
+ const bk=$("#back");if(bk)bk.onclick=()=>{S.path=-1;select(-1);S.layers.spin=1;applyLayers()};
+ const gq=$("#goq");if(gq)gq.onclick=()=>setMode("quiz");
+ const gc=$("#goc");if(gc)gc.onclick=()=>{cardFocus=S.sel;setMode("cards")}}
+
+// ---------- quiz ----------
+let Q=null;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newRound(){const order=shuf(R.map((_,i)=>i)).sort((a,b)=>store.m[a]-store.m[b]).slice(0,10);
+ Q={i:0,score:0,streak:0,best:0,items:shuf(order).map((r,k)=>k%2?{t:"mc",r,ci:Math.floor(Math.random()*R[r].q.length),opts:shuf([r,...shuf(R.map((_,i)=>i).filter(i=>i!==r)).slice(0,3)])}:{t:"find",r}),done:null}}
+function setupQ(){const it=Q.items[Q.i];S.sel=-1;S.path=-1;S.layers.paths=0;
+ if(it.t==="find"){S.layers.deep=it.r>5?1:0;S.layers.cortex=1}S.layers.spin=0;applyLayers();flyTo(-1)}
+function renderQuiz(){const el=$("#panel");if(!Q){newRound();setupQ()}
+ $("#vt").textContent=t("quiz");
+ if(Q.i>=Q.items.length){$("#vs").textContent=t("roundDone");el.innerHTML=`<div class="kick">${t("result")}</div><h2>${Q.score} / ${Q.items.length}</h2><p class="lat">${t("bestStreak")}: ${Q.best}</p>
+  <div class="sec"><p class="h">${t("mastery")}</p>${R.map((_,i)=>`<div class="kick" style="justify-content:space-between;margin:4px 0"><span>${D(i).n}</span>${pips(i)}</div>`).join("")}</div>
+  <div class="row"><button class="btn pri" id="again">${t("newRound")}</button></div><p class="note">${t("weakFirst")}</p>`;
+  $("#again").onclick=()=>{Q=null;renderQuiz()};return}
+ const it=Q.items[Q.i];$("#vs").textContent=it.t==="find"?t("clickModel"):t("chooseRight");
+ el.innerHTML=`<div class="score"><div>${t("question")}<b>${Q.i+1}/${Q.items.length}</b></div><div>${t("points")}<b>${Q.score}</b></div><div>${t("streak")}<b>${Q.streak}</b></div></div>
+  <div class="bar" style="width:100%"><i style="width:${Q.i/Q.items.length*100}%"></i></div>
+  ${it.t==="find"?`<p class="q">${t("findIt")} <b>${D(it.r).n}</b></p><p class="note">${it.r>5?t("deepOn"):t("rotate")}</p>`
+  :`<p class="q">${D(it.r).q[it.ci]}</p><div class="opts">${it.opts.map(o=>`<button data-o="${o}">${D(o).n}</button>`).join("")}</div>`}
+  <div class="fb" id="fb"></div><div class="row">${Q.done?"":`<button class="btn" id="skip">${t("skip")}</button>`}<button class="btn pri" id="next" ${Q.done?"":"disabled"}>${t("next")}</button></div>`;
+ if(!Q.done)$("#skip").onclick=()=>answer(-1);
+ $("#next").onclick=()=>{Q.i++;Q.done=null;if(Q.i<Q.items.length)setupQ();renderQuiz()};
+ el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(!Q.done)answer(+b.dataset.o)});
+ if(Q.done)showFb()}
+function answer(r){const it=Q.items[Q.i],ok=r===it.r;Q.done={ok,r};
+ if(ok){Q.score++;Q.streak++;Q.best=Math.max(Q.best,Q.streak);store.m[it.r]=Math.min(3,store.m[it.r]+1)}else{Q.streak=0;store.m[it.r]=Math.max(0,store.m[it.r]-1)}
+ save();S.sel=it.r;applyLayers();flyTo(it.r);renderList();renderQuiz()}
+function showFb(){const it=Q.items[Q.i],d=Q.done,fb=$("#fb");fb.className="fb "+(d.ok?"ok":"no");
+ fb.textContent=d.ok?t("correct")+" "+D(it.r).f[0]+".":(d.r>=0?t("thisIs")(D(d.r).n):"")+t("answerIs")(D(it.r).n);
+ document.querySelectorAll("[data-o]").forEach(b=>{const o=+b.dataset.o;if(o===it.r)b.className="ok";else if(o===d.r)b.className="no"})}
+function quizPick(r){const it=Q&&Q.items[Q.i];if(!it||Q.done||it.t!=="find")return;answer(r)}
+
+// ---------- cards ----------
+let cardFocus=-1,cur=null,open=false;
+const DECK=[...R.flatMap((r,i)=>r.q.map((_,k)=>({id:"r"+i+"-"+k,r:i,k}))),...P.map((_,i)=>({id:"p"+i,p:i}))];
+const cardText=c=>c.r!==undefined?{f:D(c.r).q[c.k],a:D(c.r).n,x:D(c.r).f[0]}:{f:t("whichPath")+" "+DP(c.p).d.replace(/^[^→]+→/,"… →"),a:DP(c.p).n,x:DP(c.p).k};
+function nextCard(){const pool=cardFocus>=0?DECK.filter(c=>c.r===cardFocus):DECK;const bx=c=>store.box[c.id]||1;
+ const min=Math.min(...pool.map(bx));const cand=pool.filter(c=>bx(c)===min&&c!==cur);cur=(cand.length?cand:pool)[Math.floor(Math.random()*(cand.length||pool.length))];open=false;
+ S.sel=-1;S.path=-1;S.layers.spin=1;applyLayers();flyTo(-1)}
+function renderCards(){if(!cur)nextCard();const el=$("#panel");const bx=c=>store.box[c.id]||1;const ct=cardText(cur);
+ const cnt=[1,2,3,4,5].map(b=>DECK.filter(c=>bx(c)===b).length);
+ $("#vt").textContent=t("cards");$("#vs").textContent=open?t("markedOnModel"):t("thinkFirst");
+ el.innerHTML=`<div class="kick">${cardFocus>=0?t("focus")+": "+D(cardFocus).n:t("deck")(DECK.length)}</div>
+  <div class="boxes">${cnt.map((n,i)=>`<div><b>${n}</b>${t("box")} ${i+1}</div>`).join("")}</div>
+  <div class="fc ${open?"open":""}"><small>${t("box")} ${bx(cur)}</small><div class="front">${ct.f}</div><div class="back"><b>${ct.a}</b><p class="note" style="color:#c9cdd8;font-size:14px">${ct.x}</p></div></div>
+  <div class="row">${open?`<button class="btn" data-g="0">${t("again")}</button><button class="btn" data-g="1">${t("hard")}</button><button class="btn pri" data-g="2">${t("know")}</button>`:`<button class="btn pri" id="flip">${t("show")}</button>`}</div>
+  ${cardFocus>=0?`<div class="row"><button class="btn" id="all">${t("backDeck")}</button></div>`:""}
+  <p class="note">${t("leitner")}</p>`;
+ const fl=$("#flip");if(fl)fl.onclick=()=>{open=true;if(cur.r!==undefined){S.sel=cur.r;if(cur.r>5)S.layers.deep=1;else if(cur.r<4)S.layers.deep=0;S.layers.spin=0;applyLayers();flyTo(cur.r)}else{S.path=cur.p;S.layers.deep=1;applyLayers()}renderCards()};
+ el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g,o=bx(cur);store.box[cur.id]=g===0?1:g===1?o:Math.min(5,o+1);
+  if(cur.r!==undefined){if(g===2)store.m[cur.r]=Math.min(3,store.m[cur.r]+(o>=2?1:0));if(g===0)store.m[cur.r]=Math.max(0,store.m[cur.r]-1)}save();renderList();nextCard();renderCards()});
+ const al=$("#all");if(al)al.onclick=()=>{cardFocus=-1;cur=null;renderCards()}}
+
+function render(){renderList();if(S.mode==="explore")renderExplore();else if(S.mode==="quiz")renderQuiz();else renderCards()}
+function setMode(m){S.mode=m;document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+ if(m==="explore"){S.sel=-1;S.path=-1;S.layers.spin=1;applyLayers();flyTo(-1);renderExplore()}
+ if(m==="quiz"){Q=null;renderQuiz()}if(m==="cards"){cur=null;renderCards()}renderList()}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function setLang(l){lang=l;store.lang=l;save();document.documentElement.lang=l;
+ document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+ document.querySelectorAll("[data-it]").forEach(e=>e.dataset.t=t(e.dataset.it));
+ document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
+ $("#cut").setAttribute("aria-label",t("cutLabel"));if(S.layers.slice)drawSlice();render()}
+document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+
+// ---------- loop ----------
+const tip=$("#tip"),call=$("#call"),clk=new THREE.Clock();let frame=0;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clk.getDelta());U.uTime.value+=reduce?0:dt;
+ if(S.layers.spin&&performance.now()-spinHold>1500&&!reduce)grp.rotation.y+=dt*.14;
+ if(fly){cam.position.lerp(fly.p,.07);ctl.target.lerp(fly.t,.07);if(cam.position.distanceTo(fly.p)<.01)fly=null}
+ ctl.update();
+ if(++frame%2===0){const h=mxy?pick():-1;if(h!==S.hover){S.hover=h;if(S.layers.slice)drawSlice()}
+  const hideName=S.mode==="quiz"&&Q&&Q.items[Q.i]&&!Q.done;
+  if(h>=0&&mxy){const r=vw.getBoundingClientRect();tip.style.display="block";tip.style.left=(mxy[0]-r.left)+"px";tip.style.top=(mxy[1]-r.top)+"px";
+   tip.innerHTML=hideName?`<b>${t("isThis")}</b><span>${t("clickSel")}</span>`:`<b>${D(h).n}</b><span>${D(h).g} · ${S.mode==="explore"?t("clickInspect"):t("mastery")+" "+store.m[h]+"/3"}</span>`;cv.style.cursor="pointer"}
+  else{tip.style.display="none";cv.style.cursor="grab"}}
+ U.uHover.value=S.hover;U.uSel.value=S.sel;
+ if(S.sel>=0){const v=new THREE.Vector3(...cent[S.sel]).applyMatrix4(grp.matrixWorld).project(cam);
+  if(v.z<1){call.style.display="block";call.style.left=((v.x+1)/2*vw.clientWidth)+"px";call.style.top=((1-v.y)/2*vw.clientHeight)+"px";call.style.setProperty("--cc",R[S.sel].c);call.querySelector("em").textContent=D(S.sel).n}}
+ else call.style.display="none";
+ rd.render(scene,cam)}
+applyLayers();setLang(lang);loop();
+}
+</script>
+</body>
+</html>
