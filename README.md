@@ -10,9 +10,11 @@ An interactive 3D study app for neuroanatomy and neuroscience, in Turkish and En
 - 4 beyin arteri (ACA, MCA, PCA, vertebrobaziler) ve tıkanma sendromları
 - 5 yol: görme yolu, kortikospinal yol, Papez devresi, arka kolon – medial lemniskus, lateral spinotalamik yol
 - Omurilik: ASIA anahtar kasları, spinal refleksler, Brown-Séquard, siringomiyeli, ALS
+- 12 kranial sinir: çıkış yeri, görev, lezyon bulguları ve muayene; çıkış yeri modelde vurgulanır
+- Klinik tablolar: inme (Bobath / NDT), Parkinson hastalığı, multipl skleroz, spastisite; tanım, bulgular, değerlendirme ölçekleri ve fizyoterapi yaklaşımı
 - Her yapı için görevler, nörobilim notu, klinik bağlantı ve fizyoterapi ders notlarından özetler
 - Katmanlar: korteks, derin yapılar, yollar, bölge renkleri, kesit (aksiyel / koronal / sagital)
-- Sınav modu (modelde bul + çoktan seçmeli) ve Leitner kutulu bilgi kartları
+- Sınav modu (modelde bul + çoktan seçmeli) ve Leitner kutulu bilgi kartları (kranial sinir ve klinik tablo soruları dahil)
 - Türkçe / İngilizce arayüz
 
 ## Çalıştırma

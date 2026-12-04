@@ -345,12 +345,210 @@ const PEN=[
 {n:"Middle cerebral artery (MCA)",d:"Supplies most of the lateral hemisphere (face and arm homunculus, Broca's and Wernicke's areas) and, through its lenticulostriate branches, the basal ganglia and internal capsule.",o:["Occlusion at the insula: contralateral hemiplegia worse in the arm than the leg, hemianaesthesia and hemianopia.", "Aphasia if dominant; contralateral neglect and apraxia of the unaffected limb.", "Deep (lenticulostriate) branch occlusion: pure motor hemiplegia, pure sensory stroke or vascular parkinsonism.", "Occlusion at its origin brings all of these together, severely."]},
 {n:"Posterior cerebral artery (PCA)",d:"The cerebral branch of the basilar artery. Supplies the occipital lobe and inferomedial temporal lobe and, through perforators, the thalamus and midbrain.",o:["Cortical branch occlusion: contralateral homonymous hemianopia; visual agnosia, Anton syndrome, prosopagnosia.", "Thalamic branch occlusion: contralateral hemisensory loss, thalamic pain, thalamic hand, hemiballismus.", "Midbrain branch occlusion (Weber): ipsilateral oculomotor palsy (ptosis, mydriasis, exotropia) and contralateral hemiplegia."]},
 {n:"Vertebrobasilar system",d:"The two vertebral arteries join to form the basilar artery, which feeds the brainstem and cerebellum through PICA, AICA and the superior cerebellar artery.",o:["In posterior circulation stroke, cranial nerve signs are ipsilateral and hemiplegia contralateral (alternating hemiplegia).", "PICA occlusion (Wallenberg, lateral medullary syndrome): dysphagia, dysarthria, ipsilateral facial sensory loss, vertigo, nystagmus, ataxia and Horner; contralateral loss of pain and temperature.", "Millard-Gubler (pons): ipsilateral facial palsy and esotropia, contralateral hemiplegia.", "Top-of-basilar occlusion: impaired consciousness, pupil abnormalities, hemiballismus."]}];
+const K=[
+{t:"cn",c:"#e8c27a",hl:0,n:"I · Olfaktor sinir",l:"N. olfactorius · duyusal",s:[
+ ["Başlangıç ve seyir",["Burundaki olfaktor mukozadan başlar, bulbus ve traktus olfaktoriusla frontal lobun altında ilerler.","Beyin sapından çıkmayan iki sinirden biridir.","Temporal lobda sonlanır: entorinal ve piriform korteks, amigdala, unkus (alan 20, 21, 37)."]],
+ ["Görevi",["Koku duyusu."]],
+ ["Lezyonda",["Hiposmi (koku azalması), anosmi (koku kaybı).","Kafa travmasında ve Parkinson'un erken döneminde sık bozulur."]],
+ ["Muayene",["Gözler kapalı, her burun deliği ayrı ayrı; kahve, sabun gibi tanıdık ve tahriş etmeyen kokular kullanılır."]]],
+ q:["Koku duyusunu taşır; lezyonunda anosmi görülür.","Bulbus olfaktoriusla frontal lobun altında ilerler, beyin sapından çıkmaz."]},
+{t:"cn",c:"#e8c27a",hl:3,pth:0,n:"II · Optik sinir",l:"N. opticus · duyusal",s:[
+ ["Başlangıç ve seyir",["Retinanın ganglion hücrelerinden başlar.","Optik kiyazmada nazal lifler çaprazlaşır; traktus optikus → lateral genikulat cisim → optik radyasyon → oksipital korteks (alan 17)."]],
+ ["Görevi",["Görme.","Pupilla ışık refleksinin afferent (getirici) kolu."]],
+ ["Lezyonda",["Sinirde: o gözde tek taraflı körlük.","Kiyazmada (ör. hipofiz tümörü): bitemporal hemianopsi.","Kiyazma arkasında: karşı tarafta homonim hemianopsi."]],
+ ["Muayene",["Görme keskinliği, görme alanı (konfrontasyon), fundus ve ışık refleksi."]]],
+ q:["Görmeyi taşır; ışık refleksinin afferent koludur.","Kiyazmadaki lezyonu bitemporal hemianopsi yapar."]},
+{t:"cn",c:"#e8c27a",hl:5,n:"III · Okülomotor sinir",l:"N. oculomotorius · motor ve parasempatik",s:[
+ ["Çıkış",["Mezensefalonun ön yüzünden, interpedinküler çukurdan çıkar."]],
+ ["Görevi",["M. levator palpebrae superior (göz kapağını kaldırır).","Rektus superior, inferior, medialis ve obliquus inferior kasları.","Parasempatik lifler: pupillayı daraltır (sfinkter pupilla) ve akomodasyonu sağlar (siliyer kas)."]],
+ ["Lezyonda",["Pitozis (kapak düşüklüğü), midriyazis (pupilla genişler).","Göz aşağı ve dışa kayar, çift görme olur.","Weber sendromu: aynı tarafta okülomotor felci, karşı tarafta hemipleji."]],
+ ["Muayene",["Göz hareketleri (H çizerek), kapak, pupilla büyüklüğü ve ışık refleksi."]]],
+ q:["Lezyonunda pitozis, midriyazis ve gözün aşağı-dışa kayması görülür.","Pupillayı daraltan ve akomodasyonu sağlayan parasempatik lifleri taşır."]},
+{t:"cn",c:"#e8c27a",hl:5,n:"IV · Troklear sinir",l:"N. trochlearis · motor",s:[
+ ["Çıkış",["Beyin sapının arka yüzünden çıkan tek kranial sinirdir.","Mezensefalonu dolanarak III ve VI ile birlikte orbitaya girer."]],
+ ["Görevi",["M. obliquus superior: gözü aşağı ve içe çevirir."]],
+ ["Lezyonda",["Aşağı bakarken, özellikle merdiven inerken ve okurken çift görme.","Hasta başını sağlam tarafa eğerek çift görmeyi azaltır."]],
+ ["Muayene",["Göz içe dönükken aşağı bakış test edilir."]]],
+ q:["Beyin sapının arka yüzünden çıkan tek sinirdir.","Süperior oblik kası uyarır; lezyonunda merdiven inerken çift görme olur."]},
+{t:"cn",c:"#e8c27a",hl:5,n:"V · Trigeminal sinir",l:"N. trigeminus · duyusal ve motor",s:[
+ ["Çıkış ve dalları",["Ponsun yan yüzünden çıkar.","V1 oftalmik, V2 maksiller, V3 mandibuler dallara ayrılır."]],
+ ["Görevi",["Yüz, kornea, ağız ve burun içinin duyusu.","Kornea refleksinin afferent kolu.","Çiğneme kasları (V3): masseter, temporal, pterigoid kaslar."]],
+ ["Lezyonda",["Yüzün aynı yarısında duyu kaybı, kornea refleksi kaybı.","Ağız açılırken çene lezyon tarafına kayar, çiğneme zayıflar.","Trigeminal nevralji: dalın alanında şimşek çakar gibi ağrı."]],
+ ["Muayene",["Üç dalın alanında dokunma ve ağrı, kornea refleksi, dişleri sıkarken masseter palpasyonu."]]],
+ q:["Yüzün duyusunu ve çiğneme kaslarını sağlar.","Kornea refleksinin afferent kolunu taşır; üç dala ayrılır."]},
+{t:"cn",c:"#e8c27a",hl:5,n:"VI · Abdusens sinir",l:"N. abducens · motor",s:[
+ ["Çıkış",["Pons ile bulbusun birleşim yerinden çıkar."]],
+ ["Görevi",["M. rektus lateralis: gözü dışa çevirir."]],
+ ["Lezyonda",["Göz içe kayar (ezotropi), yana bakarken yatay çift görme.","Millard-Gubler sendromu: aynı tarafta VI ve VII felci, karşı tarafta hemipleji.","Kafa içi basınç artışında sık etkilenir."]],
+ ["Muayene",["Her iki yana bakış; dışa bakışta gözün eksik gitmesi aranır."]]],
+ q:["Lateral rektusu uyarır; lezyonunda göz içe kayar.","Pons ile bulbusun birleşiminden çıkar; Millard-Gubler'de VII ile birlikte etkilenir."]},
+{t:"cn",c:"#e8c27a",hl:5,n:"VII · Fasiyal sinir",l:"N. facialis · motor, duyusal ve parasempatik",s:[
+ ["Çıkış",["Pons ile bulbusun birleşiminden, serebellopontin açıdan çıkar."]],
+ ["Görevi",["Mimik kasları ve m. stapedius.","Dilin ön 2/3'ünde tat.","Gözyaşı, submandibuler ve sublingual tükürük bezleri."]],
+ ["Lezyonda",["Periferik (Bell paralizisi): yüzün aynı yarısı alın dahil felç olur, göz kapanmaz.","Santral (üst motor nöron): karşı tarafta yalnız yüzün alt yarısı etkilenir, alın korunur.","Hiperakuzi, tat kaybı, göz kuruluğu."]],
+ ["Muayene",["Kaş kaldırma, gözü sıkıca kapama, dişleri gösterme, yanakları şişirme; dilin ön kısmında tat."]]],
+ q:["Mimik kaslarını uyarır; dilin ön 2/3'ünde tadı taşır.","Periferik lezyonunda alın dahil yüzün yarısı felç olur (Bell paralizisi)."]},
+{t:"cn",c:"#e8c27a",hl:5,n:"VIII · Vestibulokoklear sinir",l:"N. vestibulocochlearis · duyusal",s:[
+ ["Çıkış",["Serebellopontin açıdan, VII'nin hemen yanından çıkar."]],
+ ["Görevi",["Koklear dal: işitme.","Vestibüler dal: denge, baş hareketi ve konumu."]],
+ ["Lezyonda",["İşitme kaybı, kulak çınlaması (tinnitus).","Vertigo, nistagmus, denge bozukluğu.","Akustik nörinom (vestibüler schwannom) serebellopontin açıda bu siniri etkiler."]],
+ ["Muayene",["Parmak sürtme, Rinne ve Weber testleri; nistagmus, Romberg, baş-impuls testi."]]],
+ q:["İşitme ve dengeyi taşır.","Akustik nörinomda etkilenir; vertigo, tinnitus ve işitme kaybı yapar."]},
+{t:"cn",c:"#e8c27a",hl:5,n:"IX · Glossofaringeal sinir",l:"N. glossopharyngeus · motor, duyusal ve parasempatik",s:[
+ ["Çıkış",["Bulbusun yan yüzünden, olivanın arkasından çıkar."]],
+ ["Görevi",["Dilin arka 1/3'ünde tat ve duyu, farenks duyusu.","Öğürme refleksinin afferent kolu.","M. stilofaringeus; parotis bezi; karotis sinüsü ve cisminden gelen bilgi."]],
+ ["Lezyonda",["Öğürme refleksi azalır, farenkste duyu kaybı.","Dilin arka kısmında tat kaybı, hafif disfaji.","Genellikle X ile birlikte etkilenir."]],
+ ["Muayene",["Öğürme refleksi, dilin arka kısmında duyu."]]],
+ q:["Öğürme refleksinin afferent kolunu taşır.","Dilin arka 1/3'ünde tadı ve parotis bezini sağlar."]},
+{t:"cn",c:"#e8c27a",hl:5,n:"X · Vagus sinir",l:"N. vagus · motor, duyusal ve parasempatik",s:[
+ ["Çıkış",["Bulbusun yan yüzünden çıkar; boyun, göğüs ve karına kadar uzanır."]],
+ ["Görevi",["Yumuşak damak, farenks ve larenks kasları: yutma ve ses.","Öğürme refleksinin efferent kolu.","Kalp, akciğer ve sindirim kanalının parasempatik uyarısı."]],
+ ["Lezyonda",["Disfaji, ses kısıklığı (disfoni), burundan konuşma.","Uvula sağlam tarafa çekilir, aynı tarafta yumuşak damak düşer.","Alt beyin sapının geniş lezyonları solunum merkezi ve vagusu etkilediği için ölümcül olabilir."]],
+ ["Muayene",["\"Aaa\" dedirterek uvula ve damak hareketi, öğürme refleksi, ses ve yutma."]]],
+ q:["Lezyonunda uvula sağlam tarafa çekilir, ses kısılır.","Yutma ve ses kaslarını, kalp ve sindirime giden parasempatik lifleri taşır."]},
+{t:"cn",c:"#e8c27a",hl:12,n:"XI · Aksesuar sinir",l:"N. accessorius · motor",s:[
+ ["Çıkış",["Bulbustan (kranial kök) ve omuriliğin üst servikal segmentlerinden (spinal kök) çıkar."]],
+ ["Görevi",["M. sternokleidomastoideus: başı karşı tarafa çevirir.","M. trapezius: omzu kaldırır."]],
+ ["Lezyonda",["Omuz düşer, omuz silkme zayıflar.","Başı karşı tarafa çevirme zayıflar.","Boyun cerrahisinden sonra görülebilir."]],
+ ["Muayene",["Dirence karşı omuz silkme ve baş çevirme."]]],
+ q:["Sternokleidomastoid ve trapeziusu uyarır.","Lezyonunda omuz düşer ve omuz silkme zayıflar."]},
+{t:"cn",c:"#e8c27a",hl:5,n:"XII · Hipoglossal sinir",l:"N. hypoglossus · motor",s:[
+ ["Çıkış",["Bulbusun ön yüzünde, piramis ile oliva arasındaki sulkus lateralis anteriordan çıkar."]],
+ ["Görevi",["Dil kasları: dilin hareketi; konuşma ve yutmaya katkı."]],
+ ["Lezyonda",["Dil dışarı çıkarılınca lezyon tarafına sapar.","Aynı tarafta dil atrofisi ve fasikülasyon (alt motor nöron).","Dizartri."]],
+ ["Muayene",["Dili çıkarma, yana itme, atrofi ve fasikülasyona bakma."]]],
+ q:["Dil kaslarını uyarır; lezyonunda dil lezyon tarafına sapar.","Piramis ile oliva arasındaki sulkustan çıkar."]},
+{t:"dz",c:"#e06a5a",hl:0,pth:6,n:"İnme",l:"Serebrovasküler hastalık · hemipleji",s:[
+ ["Tanım",["Beyne giden kan akımının ani bozulmasıyla (iskemi ya da kanama) ortaya çıkan nörolojik tablo.","Kan akımı durunca 6-10 saniyede bilinç kaybolur, yaklaşık 5 dakikada kalıcı hasar başlar; her dakika yaklaşık 2 milyon hücre ölür.","Ölüm nedenleri arasında üçüncü sıradadır; hayatta kalanların yaklaşık %80'i rehabilitasyona ihtiyaç duyar."]],
+ ["Risk faktörleri",["Değiştirilemeyen: yaş, cinsiyet, ırk, aile öyküsü.","Değiştirilebilen: hipertansiyon, diyabet, kalp hastalığı, hiperlipidemi, sigara."]],
+ ["Bulgular",["Karşı tarafta hemipleji ve duyu kaybı; tablo tıkanan artere göre değişir (ACA, MCA, PCA, vertebrobaziler).","Hemipleji bugün yalnız bir yarıyı değil, tüm vücudu etkileyen bir sendrom olarak görülür.","Tonus değişikliği, spastisite, denge ve yürüme bozukluğu, afazi, ihmal."]],
+ ["Fizyoterapi: Bobath / NDT",["Uluslararası Sınıflandırma (ICF) çerçevesinde problem çözmeye dayalı klinik akıl yürütme (IBITA).","Anahtar noktalardan fasilitasyon; tonusu yalnız baskılamak yerine düzenlemek.","Sinerjiler yerine seçici hareketi kazandırmak, günlük işlere aktarmak."]]],
+ q:["Kan akımı durunca 6-10 saniyede bilinç kaybolur, dakikada yaklaşık 2 milyon hücre ölür.","Bobath / NDT yaklaşımı en sık bu hastalarda kullanılır.","Hipertansiyon, diyabet ve sigara değiştirilebilen risk faktörleridir."]},
+{t:"dz",c:"#d9a441",hl:9,n:"Parkinson hastalığı",l:"Bazal gangliyon · dopamin eksikliği",s:[
+ ["Tanım",["Substantia nigradaki dopamin nöronlarının kaybıyla ilerleyen nörodejeneratif hastalık; Lewy cisimcikleri görülür.","Belirtiler nöronların %60-80'i kaybolduktan sonra ortaya çıkar.","Prevalansı yaklaşık 100.000'de 200; erkeklerde 1,5 kat sık. Levodopaya belirgin yanıt tanıyı destekler."]],
+ ["Bulgular",["İstirahat tremoru (4-6 Hz, \"hap yuvarlama\").","Rijidite: kurşun boru ya da dişli çark.","Bradikinezi: mikrografi, hipomimi (maske yüz), hipofoni, salya akması.","Postüral refleks kaybı, fleksiyon postürü, donma (genellikle 10 saniyeden kısa), festinasyon yürüyüşü.","Otonom bulgular: ortostatik hipotansiyon gibi."]],
+ ["Değerlendirme",["Hoehn ve Yahr evrelemesi (0-5; modifiye sürümde 1,5 ve 2,5 ara evreleri var).","İlaca bağlı parkinsonizm en sık ikincil nedendir."]],
+ ["Fizyoterapi: ipuçları (cueing)",["İşitsel: metronom, ritim.","Görsel: yerdeki çizgiler, ters baston.","Dokunsal: titreşimli bileklik.","Bilişsel: üçe kadar say, büyük adım düşün."]]],
+ q:["Belirtiler substantia nigradaki dopamin nöronlarının %60-80'i kaybolunca başlar.","Hoehn ve Yahr ile evrelenir; metronom ve yer çizgileri ipucu olarak kullanılır.","İstirahat tremoru, dişli çark rijidite ve donma görülür."]},
+{t:"dz",c:"#8fbf8a",hl:10,n:"Multipl skleroz (MS)",l:"Merkezi sinir sistemi · miyelin",s:[
+ ["Tanım",["Miyelini, oligodendrositleri ve aksonları etkileyen kronik, inflamatuvar merkezi sinir sistemi hastalığı.","Dünyada yaklaşık 2,5 milyon kişi; en sık 20-40 yaş; kadınlarda yaklaşık 2,5 kat sık.","Plaklar optik sinirde, beyin sapında, omurilikte, serebellumda ve ventrikül çevresi beyaz cevherde."]],
+ ["Seyir tipleri",["Benign, ataklarla seyreden (relapsing-remitting), primer progresif, sekonder progresif, progresif ataklı, Marburg.","Atak en az 24 saat sürer; sıcak ya da enfeksiyona bağlı yalancı ataktan ayırt edilmelidir."]],
+ ["Değerlendirme",["EDSS (0-10): başlangıç ≤1, erken 1,5-5,5, orta 6-7, ileri ≥7.","MS Fonksiyonel Bileşik Ölçeği: 9 delikli peg, 25 ft yürüme, PASAT.","MSWS-12, MSIS, MSQOL-54; yorgunluk için FSS, MFIS."]],
+ ["Fizyoterapi",["Hastaların yaklaşık %70'inde spastisite, %80'inde ataksi görülür; sıcağa hassasiyet ve yorgunluk egzersizi sınırlar.","Kuvvetlendirme proksimalden başlar, 8-15 tekrar; 15 tekrar rahat yapılınca yük %2-5 artırılır.","Spastisitede elastik bant kullanılmaz."]]],
+ q:["Atak en az 24 saat sürer; sıcak ya da enfeksiyona bağlı yalancı ataktan ayrılır.","EDSS ile değerlendirilir; plaklar ventrikül çevresi beyaz cevherde toplanır.","En sık 20-40 yaşta ve kadınlarda görülen demiyelinizan hastalık."]},
+{t:"dz",c:"#b08ad8",hl:12,pth:1,n:"Spastisite",l:"Üst motor nöron sendromu",s:[
+ ["Tanım (Lance, 1980)",["Üst motor nöron sendromunun bir parçası olarak, hızla artan tonik germe reflekslerine bağlı kas tonusu artışı."]],
+ ["Mekanizma",["Normal tonusu Ia resiprokal, Ib otojenik, Renshaw ve grup II inhibisyonu düzenler.","Spastisitede alfa motor nöron eşiği düşer, presinaptik Ia inhibisyonu azalır, Ib ve Renshaw inhibisyonu kaybolur, gama aktivitesi artar.","Tam omurilik lezyonu fleksör, hemiseksiyon ekstansör spastisite yapar."]],
+ ["Değerlendirme",["Modifiye Ashworth (0, 1, 1+, 2, 3, 4).","Tardieu (3 farklı hızda germe), sayısal ölçek (0-10), Penn spazm ölçeği (0-4), sarkaç testi, H refleksi."]],
+ ["Tedavi ve fizyoterapi",["İlaç: baklofen (oral ya da intratekal); fenol ve botulinum toksini enjeksiyonu; cerrahi.","Uzun ve kısa süreli germe, antagonist kası kuvvetlendirme (resiprokal inhibisyon), ortez, vibrasyon, biofeedback, pozisyonlama, kısa süreli buz.","Kuadriseps spastisitesi ayakta durmaya yardım edebilir; her spastisite tedavi edilmez."]]],
+ q:["Hıza bağlı tonik germe refleksi artışıdır (Lance, 1980).","Modifiye Ashworth ve Tardieu ölçekleriyle değerlendirilir.","Tam omurilik lezyonunda fleksör, hemiseksiyonda ekstansör tipte görülür."]}
+];
+const KEN=[
+{n:"I · Olfactory nerve",l:"N. olfactorius · sensory",s:[
+ ["Origin and course",["Starts in the olfactory mucosa of the nose and runs under the frontal lobe as the olfactory bulb and tract.","One of the two nerves that do not leave the brainstem.","Ends in the temporal lobe: entorhinal and piriform cortex, amygdala, uncus (areas 20, 21, 37)."]],
+ ["Function",["Smell."]],
+ ["When damaged",["Hyposmia (reduced smell), anosmia (loss of smell).","Often affected after head injury and early in Parkinson's disease."]],
+ ["Examination",["Eyes closed, one nostril at a time, with familiar non-irritant smells such as coffee or soap."]]],
+ q:["Carries smell; damage causes anosmia.","Runs under the frontal lobe as the olfactory bulb and does not leave the brainstem."]},
+{n:"II · Optic nerve",l:"N. opticus · sensory",s:[
+ ["Origin and course",["Starts from the retinal ganglion cells.","Nasal fibres cross at the optic chiasm; optic tract → lateral geniculate body → optic radiation → occipital cortex (area 17)."]],
+ ["Function",["Vision.","Afferent limb of the pupillary light reflex."]],
+ ["When damaged",["Nerve: blindness in that eye.","Chiasm (for example a pituitary tumour): bitemporal hemianopia.","Behind the chiasm: contralateral homonymous hemianopia."]],
+ ["Examination",["Visual acuity, visual fields (confrontation), fundus and light reflex."]]],
+ q:["Carries vision; afferent limb of the light reflex.","A lesion at its chiasm causes bitemporal hemianopia."]},
+{n:"III · Oculomotor nerve",l:"N. oculomotorius · motor and parasympathetic",s:[
+ ["Exit",["Leaves the front of the midbrain at the interpeduncular fossa."]],
+ ["Function",["Levator palpebrae superioris (lifts the eyelid).","Superior, inferior and medial rectus and inferior oblique.","Parasympathetic fibres: constrict the pupil (sphincter pupillae) and allow accommodation (ciliary muscle)."]],
+ ["When damaged",["Ptosis (drooping lid), mydriasis (dilated pupil).","The eye turns down and out; double vision.","Weber syndrome: ipsilateral oculomotor palsy with contralateral hemiplegia."]],
+ ["Examination",["Eye movements (trace an H), eyelid, pupil size and light reflex."]]],
+ q:["Damage causes ptosis, mydriasis and a down-and-out eye.","Carries the parasympathetic fibres that constrict the pupil and allow accommodation."]},
+{n:"IV · Trochlear nerve",l:"N. trochlearis · motor",s:[
+ ["Exit",["The only cranial nerve to leave the back of the brainstem.","Curves around the midbrain to enter the orbit with III and VI."]],
+ ["Function",["Superior oblique: turns the eye down and in."]],
+ ["When damaged",["Double vision looking down, especially on stairs and when reading.","The patient tilts the head towards the healthy side to reduce it."]],
+ ["Examination",["Test downgaze with the eye turned in."]]],
+ q:["The only nerve to leave the back of the brainstem.","Supplies the superior oblique; damage causes double vision going downstairs."]},
+{n:"V · Trigeminal nerve",l:"N. trigeminus · sensory and motor",s:[
+ ["Exit and branches",["Leaves the side of the pons.","Divides into V1 ophthalmic, V2 maxillary and V3 mandibular."]],
+ ["Function",["Sensation of the face, cornea, mouth and nose.","Afferent limb of the corneal reflex.","Muscles of chewing (V3): masseter, temporalis, pterygoids."]],
+ ["When damaged",["Sensory loss on that half of the face, absent corneal reflex.","The jaw deviates to the side of the lesion on opening; weak chewing.","Trigeminal neuralgia: lightning-like pain in a branch's area."]],
+ ["Examination",["Touch and pain in all three areas, corneal reflex, feel the masseter while clenching."]]],
+ q:["Gives sensation to the face and moves the muscles of chewing.","Carries the afferent limb of the corneal reflex and has three branches."]},
+{n:"VI · Abducens nerve",l:"N. abducens · motor",s:[
+ ["Exit",["Leaves at the junction of the pons and medulla."]],
+ ["Function",["Lateral rectus: turns the eye out."]],
+ ["When damaged",["The eye turns in (esotropia); horizontal double vision looking to the side.","Millard-Gubler syndrome: ipsilateral VI and VII palsy with contralateral hemiplegia.","Often affected by raised intracranial pressure."]],
+ ["Examination",["Gaze to each side; look for the eye failing to turn out."]]],
+ q:["Supplies the lateral rectus; damage turns the eye in.","Leaves at the pontomedullary junction; affected with VII in Millard-Gubler."]},
+{n:"VII · Facial nerve",l:"N. facialis · motor, sensory and parasympathetic",s:[
+ ["Exit",["Leaves at the pontomedullary junction, in the cerebellopontine angle."]],
+ ["Function",["Muscles of facial expression and stapedius.","Taste from the front two-thirds of the tongue.","Lacrimal, submandibular and sublingual glands."]],
+ ["When damaged",["Peripheral (Bell's palsy): the whole half of the face, forehead included, is weak; the eye does not close.","Central (upper motor neuron): only the lower face on the opposite side; the forehead is spared.","Hyperacusis, loss of taste, dry eye."]],
+ ["Examination",["Raise the eyebrows, close the eyes tight, show the teeth, puff the cheeks; taste on the front of the tongue."]]],
+ q:["Moves the muscles of facial expression and carries taste from the front two-thirds of the tongue.","Peripheral damage paralyses half the face, forehead included (Bell's palsy)."]},
+{n:"VIII · Vestibulocochlear nerve",l:"N. vestibulocochlearis · sensory",s:[
+ ["Exit",["Leaves at the cerebellopontine angle, right next to VII."]],
+ ["Function",["Cochlear branch: hearing.","Vestibular branch: balance, head movement and position."]],
+ ["When damaged",["Hearing loss, ringing in the ear (tinnitus).","Vertigo, nystagmus, poor balance.","An acoustic neuroma (vestibular schwannoma) in the cerebellopontine angle affects this nerve."]],
+ ["Examination",["Finger rub, Rinne and Weber tests; nystagmus, Romberg, head impulse test."]]],
+ q:["Carries hearing and balance.","Affected by acoustic neuroma; causes vertigo, tinnitus and hearing loss."]},
+{n:"IX · Glossopharyngeal nerve",l:"N. glossopharyngeus · motor, sensory and parasympathetic",s:[
+ ["Exit",["Leaves the side of the medulla, behind the olive."]],
+ ["Function",["Taste and sensation from the back third of the tongue; sensation of the pharynx.","Afferent limb of the gag reflex.","Stylopharyngeus; parotid gland; input from the carotid sinus and body."]],
+ ["When damaged",["Reduced gag reflex, loss of pharyngeal sensation.","Loss of taste at the back of the tongue, mild dysphagia.","Usually affected together with X."]],
+ ["Examination",["Gag reflex, sensation at the back of the tongue."]]],
+ q:["Carries the afferent limb of the gag reflex.","Gives taste to the back third of the tongue and supplies the parotid gland."]},
+{n:"X · Vagus nerve",l:"N. vagus · motor, sensory and parasympathetic",s:[
+ ["Exit",["Leaves the side of the medulla and reaches the neck, chest and abdomen."]],
+ ["Function",["Muscles of the soft palate, pharynx and larynx: swallowing and voice.","Efferent limb of the gag reflex.","Parasympathetic supply to the heart, lungs and gut."]],
+ ["When damaged",["Dysphagia, hoarse voice (dysphonia), nasal speech.","The uvula is pulled to the healthy side; the soft palate droops on the affected side.","Large lesions of the lower brainstem can be fatal because they involve the respiratory centre and the vagus."]],
+ ["Examination",["Say \"aah\" to watch the uvula and palate; gag reflex, voice and swallowing."]]],
+ q:["Damage pulls the uvula to the healthy side and makes the voice hoarse.","Supplies the muscles of swallowing and voice and the parasympathetic fibres to the heart and gut."]},
+{n:"XI · Accessory nerve",l:"N. accessorius · motor",s:[
+ ["Exit",["Leaves the medulla (cranial root) and the upper cervical cord (spinal root)."]],
+ ["Function",["Sternocleidomastoid: turns the head to the opposite side.","Trapezius: lifts the shoulder."]],
+ ["When damaged",["Dropped shoulder, weak shrug.","Weak head turning to the opposite side.","Can follow neck surgery."]],
+ ["Examination",["Shrug and head turn against resistance."]]],
+ q:["Supplies the sternocleidomastoid and trapezius.","Damage drops the shoulder and weakens the shrug."]},
+{n:"XII · Hypoglossal nerve",l:"N. hypoglossus · motor",s:[
+ ["Exit",["Leaves the front of the medulla through the anterolateral sulcus, between the pyramid and the olive."]],
+ ["Function",["Tongue muscles: moves the tongue; helps speech and swallowing."]],
+ ["When damaged",["The protruded tongue deviates to the side of the lesion.","Atrophy and fasciculation of that half of the tongue (lower motor neuron).","Dysarthria."]],
+ ["Examination",["Stick out the tongue, push it sideways, look for atrophy and fasciculation."]]],
+ q:["Supplies the tongue; damage makes the tongue deviate to the lesion side.","Leaves through the sulcus between the pyramid and the olive."]},
+{n:"Stroke",l:"Cerebrovascular disease · hemiplegia",s:[
+ ["Definition",["A neurological condition caused by a sudden disruption of blood flow to the brain (ischaemia or haemorrhage).","Consciousness is lost 6–10 seconds after blood flow stops, and permanent damage starts after about 5 minutes; about 2 million cells die every minute.","The third leading cause of death; about 80% of survivors need rehabilitation."]],
+ ["Risk factors",["Cannot be changed: age, sex, ethnicity, family history.","Can be changed: high blood pressure, diabetes, heart disease, high cholesterol, smoking."]],
+ ["Signs",["Contralateral hemiplegia and sensory loss; the picture depends on the blocked artery (ACA, MCA, PCA, vertebrobasilar).","Hemiplegia is now seen as a syndrome of the whole body, not just one half.","Changes in tone, spasticity, poor balance and gait, aphasia, neglect."]],
+ ["Physiotherapy: Bobath / NDT",["Problem-solving clinical reasoning within the ICF framework (IBITA).","Facilitation from key points; regulating tone rather than only inhibiting it.","Building selective movement instead of synergies and carrying it into daily tasks."]]],
+ q:["Consciousness is lost 6–10 seconds after blood flow stops; about 2 million cells die every minute.","The Bobath / NDT approach is used most often with these patients.","High blood pressure, diabetes and smoking are risk factors that can be changed."]},
+{n:"Parkinson's disease",l:"Basal ganglia · dopamine loss",s:[
+ ["Definition",["A progressive neurodegenerative disease with loss of dopamine neurons in the substantia nigra; Lewy bodies are seen.","Signs appear after 60–80% of those neurons are lost.","Prevalence is about 200 per 100,000, 1.5 times more common in men. A clear response to levodopa supports the diagnosis."]],
+ ["Signs",["Rest tremor (4–6 Hz, \"pill rolling\").","Rigidity: lead-pipe or cogwheel.","Bradykinesia: micrographia, hypomimia (masked face), hypophonia, drooling.","Loss of postural reflexes, flexed posture, freezing (usually under 10 seconds), festinating gait.","Autonomic signs such as orthostatic hypotension."]],
+ ["Assessment",["Hoehn and Yahr staging (0–5; the modified version adds stages 1.5 and 2.5).","Drug-induced parkinsonism is the most common secondary cause."]],
+ ["Physiotherapy: cueing",["Auditory: metronome, rhythm.","Visual: lines on the floor, inverted cane.","Tactile: vibrating wrist band.","Cognitive: count to three, think of a big step."]]],
+ q:["Signs start once 60–80% of the dopamine neurons in the substantia nigra are lost.","Staged with Hoehn and Yahr; a metronome and floor lines are used as cues.","Rest tremor, cogwheel rigidity and freezing are seen."]},
+{n:"Multiple sclerosis (MS)",l:"Central nervous system · myelin",s:[
+ ["Definition",["A chronic inflammatory disease of the central nervous system that affects myelin, oligodendrocytes and axons.","About 2.5 million people worldwide; most often age 20–40; about 2.5 times more common in women.","Plaques in the optic nerves, brainstem, spinal cord, cerebellum and periventricular white matter."]],
+ ["Course",["Benign, relapsing-remitting, primary progressive, secondary progressive, progressive-relapsing, Marburg.","A relapse lasts at least 24 hours; tell it apart from a pseudo-relapse caused by heat or infection."]],
+ ["Assessment",["EDSS (0–10): onset ≤1, early 1.5–5.5, middle 6–7, late ≥7.","MS Functional Composite: 9-hole peg test, timed 25-foot walk, PASAT.","MSWS-12, MSIS, MSQOL-54; FSS and MFIS for fatigue."]],
+ ["Physiotherapy",["About 70% have spasticity and 80% ataxia; heat sensitivity and fatigue limit exercise.","Strengthening starts proximally, 8–15 reps; add 2–5% load once 15 reps feel easy.","Avoid elastic bands when there is spasticity."]]],
+ q:["A relapse lasts at least 24 hours and must be told apart from a heat- or infection-related pseudo-relapse.","Assessed with the EDSS; plaques gather in the periventricular white matter.","A demyelinating disease seen most often at age 20–40 and in women."]},
+{n:"Spasticity",l:"Upper motor neuron syndrome",s:[
+ ["Definition (Lance, 1980)",["A velocity-dependent increase in tonic stretch reflexes, as one part of the upper motor neuron syndrome."]],
+ ["Mechanism",["Normal tone is regulated by Ia reciprocal, Ib autogenic, Renshaw and group II inhibition.","In spasticity the alpha motor neuron threshold falls, presynaptic Ia inhibition drops, Ib and Renshaw inhibition are lost and gamma activity rises.","A complete cord lesion causes flexor spasticity; a hemisection causes extensor spasticity."]],
+ ["Assessment",["Modified Ashworth (0, 1, 1+, 2, 3, 4).","Tardieu (stretch at 3 speeds), numeric scale (0–10), Penn spasm scale (0–4), pendulum test, H reflex."]],
+ ["Treatment and physiotherapy",["Drugs: baclofen (oral or intrathecal); phenol and botulinum toxin injections; surgery.","Long and short stretching, strengthening the antagonist (reciprocal inhibition), orthoses, vibration, biofeedback, positioning, brief ice.","Quadriceps spasticity can help with standing; not every spasticity needs treating."]]],
+ q:["A velocity-dependent increase in tonic stretch reflexes (Lance, 1980).","Assessed with the Modified Ashworth and Tardieu scales.","A complete cord lesion gives the flexor type, a hemisection the extensor type."]}
+];
+const DK=i=>lang==="en"?Object.assign({},K[i],KEN[i]):K[i];
+store.tm=store.tm||[];while(store.tm.length<K.length)store.tm.push(0);
 const T={
 tr:{sub:"nöroanatomi ve nörobilim",explore:"Keşfet",quiz:"Sınav",cards:"Kartlar",mastery:"Ustalık",free:"Serbest",left:"Sol",top:"Üst",front:"Ön",right:"Sağ",
  lCortex:"Korteks",lDeep:"Derin yapılar",lPaths:"Yollar",lSeg:"Bölge renkleri",lSlice:"Kesit",lSpin:"Kendiliğinden dön",axial:"Aksiyel",coronal:"Koronal",sagittal:"Sagital",
  hint:"Sürükle: döndür · Kaydır: yakınlaş · Tıkla: incele",cutLabel:"Kesit düzeyi",paths:"Yollar",brain12:"Beyin ve omurilik, 13 yapı",pathSub:"İki hemisferde gösterilir",hoverHint:"Bir yapının üstüne gel, incelemek için tıkla",
  nsPath:"Nörobilim · yol",pulses:"Işık atımları bilginin akış yönünü gösterir",route:"Güzergâh",clinic:"Klinik bağlantı",passes:"Geçtiği yapılar",whole:"Tüm beyin",
- start:"Başlarken",pick:"Bir yapı seç",pickSub:"13 yapı, 5 yol ve 4 arter; işlev, nörobilim, klinik ve ders notu bilgileriyle",how:"Nasıl çalışır",
+ start:"Başlarken",pick:"Bir yapı seç",pickSub:"13 yapı, 5 yol, 4 arter, 12 kranial sinir ve 4 klinik tablo; işlev, nörobilim, klinik ve ders notu bilgileriyle",cnG:"Kranial sinirler",dzG:"Hastalıklar ve klinik",cnKick:"Kranial sinir",dzKick:"Klinik · fizyoterapi",whichNerve:"Hangi kranial sinir?",whichDz:"Hangi tablo?",onModel:"Modelde vurgulanan",cnHint:"I-XII sinirler; çıkış yeri modelde vurgulanır",dzHint:"Kitaptaki inme, Parkinson, MS ve spastisite bölümlerinden",how:"Nasıl çalışır",
  howL:["Modelde ya da soldaki listede bir yapıya tıkla, kamera ona uçar.","Derin yapılar katmanı korteksi cama çevirir; talamus, hipokampus ve diğerleri görünür.","Kesit aracı modeli aksiyel, koronal ya da sagital düzlemde keser.","Sınav ve Kartlar sekmeleri ustalık noktalarını doldurur."],
  suggest:"Önerilen başlangıç",startQuiz:"Kısa sınav başlat",disclaimer:"Bilgiler ders özeti düzeyindedir; model şematiktir, ölçek gerçeğe yakındır ama birebir değildir.",
  roles:"Görevleri",vessels:"Beyin damarları",feeds:"Suladığı yapılar",vesKick:"Damar · inme",flow:"Atımlar kan akışının yönünü gösterir",territory:"Suladığı alan",occlusion:"Tıkandığında (ders notlarından)",whichVessel:"Hangi arterin tıkanmasında görülür?",notes:"Ders notlarından (FTR)",ns:"Nörobilim",where:"Konumu",related:"İlgili yapılar",study:"Bu yapıyı çalış",roundDone:"Tur bitti",result:"Sonuç",bestStreak:"En uzun seri",newRound:"Yeni tur",
@@ -364,7 +562,7 @@ en:{sub:"neuroanatomy and neuroscience",explore:"Explore",quiz:"Quiz",cards:"Car
  lCortex:"Cortex",lDeep:"Deep structures",lPaths:"Pathways",lSeg:"Region colours",lSlice:"Slice",lSpin:"Auto-rotate",axial:"Axial",coronal:"Coronal",sagittal:"Sagittal",
  hint:"Drag: rotate · Scroll: zoom · Click: inspect",cutLabel:"Slice level",paths:"Pathways",brain12:"Brain and spinal cord, 13 structures",pathSub:"Shown in both hemispheres",hoverHint:"Hover a structure, click to inspect it",
  nsPath:"Neuroscience · pathway",pulses:"Light pulses show the direction information flows",route:"Route",clinic:"Clinical link",passes:"Structures it passes",whole:"Whole brain",
- start:"Getting started",pick:"Pick a structure",pickSub:"13 structures, 5 pathways and 4 arteries, with function, neuroscience, clinical and lecture-note detail",how:"How it works",
+ start:"Getting started",pick:"Pick a structure",pickSub:"13 structures, 5 pathways, 4 arteries, 12 cranial nerves and 4 conditions, with function, neuroscience, clinical and lecture-note detail",cnG:"Cranial nerves",dzG:"Conditions",cnKick:"Cranial nerve",dzKick:"Clinical · physiotherapy",whichNerve:"Which cranial nerve?",whichDz:"Which condition?",onModel:"Highlighted on the model",cnHint:"Nerves I–XII; where each leaves is highlighted on the model",dzHint:"From the book's chapters on stroke, Parkinson's, MS and spasticity",how:"How it works",
  howL:["Click a structure on the model or in the list on the left and the camera flies to it.","The deep structures layer turns the cortex to glass so the thalamus, hippocampus and the rest show.","The slice tool cuts the model in the axial, coronal or sagittal plane.","The Quiz and Cards tabs fill your mastery dots."],
  suggest:"Good places to start",startQuiz:"Start a short quiz",disclaimer:"Notes are at lecture-summary level; the model is schematic, close to real proportions but not exact.",
  roles:"What it does",vessels:"Brain arteries",feeds:"Structures it supplies",vesKick:"Artery · stroke",flow:"Pulses show the direction of blood flow",territory:"Territory",occlusion:"When it is blocked (lecture notes)",whichVessel:"Which artery's occlusion causes this?",notes:"From the lecture notes (PT)",ns:"Neuroscience",where:"Where it is",related:"Related structures",study:"Study this structure",roundDone:"Round complete",result:"Result",bestStreak:"Longest streak",newRound:"New round",
@@ -378,7 +576,7 @@ let lang=store.lang==="en"?"en":"tr";
 const t=k=>T[lang][k];
 const D=i=>lang==="en"?Object.assign({},R[i],REN[i]):R[i];
 const DP=i=>lang==="en"?Object.assign({},P[i],PEN[i]):P[i];
-const S={mode:"explore",sel:-1,path:-1,hover:-1,layers:{cortex:1,deep:0,paths:0,seg:0,slice:0,spin:1},plane:0,cut:.1};
+const S={mode:"explore",sel:-1,path:-1,topic:-1,hover:-1,layers:{cortex:1,deep:0,paths:0,seg:0,slice:0,spin:1},plane:0,cut:.1};
 
 // ---------- geometry ----------
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -482,7 +680,8 @@ let spinHold=0;
 function applyLayers(){const L=S.layers;
  for(let i=0;i<R.length;i++)U.uVis.value[i]=i<4?L.cortex:(i<6||i>11)?1:L.deep;
  U.uGlass.value=L.deep?.16:1;U.uSeg.value=L.seg;
- pathObjs.forEach((g,i)=>{g.visible=!!L.paths||S.path===i;g.children.forEach(c=>c.material.uniforms.uOn.value=S.path===i?1:S.path<0?.6:.18)});
+ const tp=S.topic>=0&&K[S.topic].pth!==undefined?K[S.topic].pth:-1,ap=S.path>=0?S.path:tp;
+ pathObjs.forEach((g,i)=>{g.visible=!!L.paths||ap===i;g.children.forEach(c=>c.material.uniforms.uOn.value=ap===i?1:ap<0?.6:.18)});
  $("#slice").hidden=!L.slice;U.uClipOn.value=L.slice;planeM.visible=!!L.slice;
  document.querySelectorAll("#tools button").forEach(b=>b.setAttribute("aria-pressed",!!L[b.dataset.l]));
  if(L.slice)setPlane()}
@@ -515,17 +714,25 @@ function pips(i){return`<span class="pips">${[0,1,2].map(k=>`<i class="${store.m
 const chip=i=>`<button data-r="${i}">${D(i).n}</button>`;
 function renderList(){const gs=[...new Set(R.map((_,i)=>D(i).g))];
  $("#list").innerHTML=gs.map(g=>`<div class="grp"><p class="h">${g}</p>${R.map((_,i)=>{const r=D(i);return r.g!==g?"":`<button data-r="${i}" class="${S.sel===i?"on":""}"><span class="dot" style="background:${r.c}"></span><span class="nm">${r.n}</span>${pips(i)}</button>`}).join("")}</div>`).join("")
- +[["paths",0],["vessels",1]].map(([h,v])=>`<div class="grp"><p class="h">${t(h)}</p>${P.map((_,i)=>!!P[i].v!==!!v?"":`<button data-p="${i}" class="${S.path===i?"on":""}"><span class="dot" style="background:${P[i].c}"></span><span class="nm">${DP(i).n}</span></button>`).join("")}</div>`).join("");
+ +[["paths",0],["vessels",1]].map(([h,v])=>`<div class="grp"><p class="h">${t(h)}</p>${P.map((_,i)=>!!P[i].v!==!!v?"":`<button data-p="${i}" class="${S.path===i?"on":""}"><span class="dot" style="background:${P[i].c}"></span><span class="nm">${DP(i).n}</span></button>`).join("")}</div>`).join("")
+ +[["cnG","cn"],["dzG","dz"]].map(([h,k])=>`<div class="grp"><p class="h">${t(h)}</p>${K.map((_,i)=>K[i].t!==k?"":`<button data-k="${i}" class="${S.topic===i?"on":""}"><span class="dot" style="background:${K[i].c}"></span><span class="nm">${DK(i).n}</span><span class="pips">${[0,1,2].map(j=>`<i class="${store.tm[i]>j?"f":""}"></i>`).join("")}</span></button>`).join("")}</div>`).join("");
  document.querySelectorAll("#list [data-r]").forEach(b=>b.onclick=()=>{if(S.mode!=="explore")setMode("explore");select(+b.dataset.r)});
  document.querySelectorAll("#list [data-p]").forEach(b=>b.onclick=()=>{if(S.mode!=="explore")setMode("explore");selectPath(+b.dataset.p)});
- const tot=store.m.reduce((a,b)=>a+b,0)/(R.length*3)*100;$("#pbar").style.width=tot+"%";$("#ptxt").textContent=lang==="en"?Math.round(tot)+"%":"%"+Math.round(tot)}
-function select(r){S.sel=r;S.path=-1;if(r>5&&!S.layers.deep)S.layers.deep=1;if(r>=0&&(r<6||r===12)&&S.layers.deep)S.layers.deep=0;if(r>=0)S.layers.spin=0;applyLayers();flyTo(r);renderList();if(S.mode==="explore")renderExplore()}
-function selectPath(p){S.path=p;S.sel=-1;S.layers.deep=P[p].v?0:1;S.layers.spin=0;applyLayers();flyTo(-1);renderList();renderExplore()}
+ document.querySelectorAll("#list [data-k]").forEach(b=>b.onclick=()=>{if(S.mode!=="explore")setMode("explore");selectTopic(+b.dataset.k)});
+ const tot=(store.m.reduce((a,b)=>a+b,0)+store.tm.reduce((a,b)=>a+b,0))/((R.length+K.length)*3)*100;$("#pbar").style.width=tot+"%";$("#ptxt").textContent=lang==="en"?Math.round(tot)+"%":"%"+Math.round(tot)}
+function select(r){S.sel=r;S.path=-1;S.topic=-1;if(r>5&&!S.layers.deep)S.layers.deep=1;if(r>=0&&(r<6||r===12)&&S.layers.deep)S.layers.deep=0;if(r>=0)S.layers.spin=0;applyLayers();flyTo(r);renderList();if(S.mode==="explore")renderExplore()}
+function selectPath(p){S.path=p;S.sel=-1;S.topic=-1;S.layers.deep=P[p].v?0:1;S.layers.spin=0;applyLayers();flyTo(-1);renderList();renderExplore()}
+function showTopic(k){S.topic=k;S.sel=-1;S.path=-1;const hl=K[k].hl;S.layers.deep=hl>5&&hl<12?1:0;S.layers.spin=0;applyLayers();flyTo(hl)}
+function selectTopic(k){showTopic(k);renderList();renderExplore()}
 function onPick(r){if(S.mode==="quiz")return quizPick(r);if(S.mode==="cards")return;select(r)}
 function renderExplore(){const el=$("#panel");
- $("#vt").textContent=S.sel>=0?D(S.sel).n:S.path>=0?DP(S.path).n:t("brain12");
- $("#vs").textContent=S.sel>=0?D(S.sel).g:S.path>=0?t("pathSub"):t("hoverHint");
- if(S.path>=0){const p=DP(S.path);el.innerHTML=`<div class="kick"><span class="dot" style="background:${P[S.path].c}"></span>${t(p.v?"vesKick":"nsPath")}</div><h2>${p.n}</h2><p class="lat">${t(p.v?"flow":"pulses")}</p>
+ $("#vt").textContent=S.sel>=0?D(S.sel).n:S.path>=0?DP(S.path).n:S.topic>=0?DK(S.topic).n:t("brain12");
+ $("#vs").textContent=S.sel>=0?D(S.sel).g:S.path>=0?t("pathSub"):S.topic>=0?t(K[S.topic].t==="cn"?"cnHint":"dzHint"):t("hoverHint");
+ if(S.topic>=0){const k=DK(S.topic),K0=K[S.topic];el.innerHTML=`<div class="kick"><span class="dot" style="background:${K0.c}"></span>${t(K0.t==="cn"?"cnKick":"dzKick")}</div><h2>${k.n}</h2><p class="lat">${k.l}</p>
+  ${k.s.map(([h,xs],j)=>`<div class="sec${j===k.s.length-1?" ftr":""}"><p class="h">${h}</p><ul>${xs.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}
+  <div class="sec"><p class="h">${t("onModel")}</p><div class="chips">${chip(K0.hl)}${K0.pth!==undefined?`<button data-p="${K0.pth}">${DP(K0.pth).n}</button>`:""}</div></div>
+  <div class="row"><button class="btn" id="back">${t("whole")}</button><button class="btn pri" id="gok">${t("study")}</button></div>`}
+ else if(S.path>=0){const p=DP(S.path);el.innerHTML=`<div class="kick"><span class="dot" style="background:${P[S.path].c}"></span>${t(p.v?"vesKick":"nsPath")}</div><h2>${p.n}</h2><p class="lat">${t(p.v?"flow":"pulses")}</p>
   <div class="sec"><p class="h">${t(p.v?"territory":"route")}</p><p>${p.d}</p></div>${p.v?`<div class="sec ftr"><p class="h">${t("occlusion")}</p><ul>${p.o.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:`<div class="sec"><p class="h">${t("clinic")}</p><p>${p.k}</p></div>`}
   <div class="sec"><p class="h">${t(p.v?"feeds":"passes")}</p><div class="chips">${P[S.path].rel.map(chip).join("")}</div></div>
   <div class="row"><button class="btn" id="back">${t("whole")}</button></div>`}
@@ -542,16 +749,20 @@ function renderExplore(){const el=$("#panel");
   <div class="sec"><p class="h">${t("related")}</p><div class="chips">${r.rel.map(chip).join("")}</div></div>
   <div class="row"><button class="btn" id="back">${t("whole")}</button><button class="btn pri" id="goc">${t("study")}</button></div>`}
  el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>select(+b.dataset.r));
+ el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>selectPath(+b.dataset.p));
+ const gk=$("#gok");if(gk)gk.onclick=()=>{cardFocus=-1;topicFocus=S.topic;setMode("cards")};
  const bk=$("#back");if(bk)bk.onclick=()=>{S.path=-1;select(-1);S.layers.spin=1;applyLayers()};
  const gq=$("#goq");if(gq)gq.onclick=()=>setMode("quiz");
- const gc=$("#goc");if(gc)gc.onclick=()=>{cardFocus=S.sel;setMode("cards")}}
+ const gc=$("#goc");if(gc)gc.onclick=()=>{cardFocus=S.sel;topicFocus=-1;setMode("cards")}}
 
 // ---------- quiz ----------
 let Q=null;
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function newRound(){const order=shuf(R.map((_,i)=>i)).sort((a,b)=>store.m[a]-store.m[b]).slice(0,10);
- Q={i:0,score:0,streak:0,best:0,items:shuf(order).map((r,k)=>k%2?{t:"mc",r,ci:Math.floor(Math.random()*R[r].q.length),opts:shuf([r,...shuf(R.map((_,i)=>i).filter(i=>i!==r)).slice(0,3)])}:{t:"find",r}),done:null}}
-function setupQ(){const it=Q.items[Q.i];S.sel=-1;S.path=-1;S.layers.paths=0;
+function newRound(){const order=shuf(R.map((_,i)=>i)).sort((a,b)=>store.m[a]-store.m[b]).slice(0,7);
+ const tk=shuf(K.map((_,i)=>i)).sort((a,b)=>store.tm[a]-store.tm[b]).slice(0,3);
+ Q={i:0,score:0,streak:0,best:0,items:shuf([...shuf(order).map((r,k)=>k%2?{t:"mc",r,ci:Math.floor(Math.random()*R[r].q.length),opts:shuf([r,...shuf(R.map((_,i)=>i).filter(i=>i!==r)).slice(0,3)])}:{t:"find",r}),
+  ...tk.map(k=>({t:"tmc",k,ci:Math.floor(Math.random()*K[k].q.length),opts:shuf([k,...shuf(K.map((_,i)=>i).filter(i=>i!==k&&K[i].t===K[k].t)).slice(0,3)])}))]),done:null}}
+function setupQ(){const it=Q.items[Q.i];S.sel=-1;S.path=-1;S.topic=-1;S.layers.paths=0;
  if(it.t==="find"){S.layers.deep=it.r>5?1:0;S.layers.cortex=1}S.layers.spin=0;applyLayers();flyTo(-1)}
 function renderQuiz(){const el=$("#panel");if(!Q){newRound();setupQ()}
  $("#vt").textContent=t("quiz");
@@ -563,44 +774,51 @@ function renderQuiz(){const el=$("#panel");if(!Q){newRound();setupQ()}
  el.innerHTML=`<div class="score"><div>${t("question")}<b>${Q.i+1}/${Q.items.length}</b></div><div>${t("points")}<b>${Q.score}</b></div><div>${t("streak")}<b>${Q.streak}</b></div></div>
   <div class="bar" style="width:100%"><i style="width:${Q.i/Q.items.length*100}%"></i></div>
   ${it.t==="find"?`<p class="q">${t("findIt")} <b>${D(it.r).n}</b></p><p class="note">${it.r>5?t("deepOn"):t("rotate")}</p>`
+  :it.t==="tmc"?`<p class="q"><span class="note">${t(K[it.k].t==="cn"?"whichNerve":"whichDz")}</span><br>${DK(it.k).q[it.ci]}</p><div class="opts">${it.opts.map(o=>`<button data-o="${o}">${DK(o).n}</button>`).join("")}</div>`
   :`<p class="q">${D(it.r).q[it.ci]}</p><div class="opts">${it.opts.map(o=>`<button data-o="${o}">${D(o).n}</button>`).join("")}</div>`}
   <div class="fb" id="fb"></div><div class="row">${Q.done?"":`<button class="btn" id="skip">${t("skip")}</button>`}<button class="btn pri" id="next" ${Q.done?"":"disabled"}>${t("next")}</button></div>`;
  if(!Q.done)$("#skip").onclick=()=>answer(-1);
  $("#next").onclick=()=>{Q.i++;Q.done=null;if(Q.i<Q.items.length)setupQ();renderQuiz()};
  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(!Q.done)answer(+b.dataset.o)});
  if(Q.done)showFb()}
-function answer(r){const it=Q.items[Q.i],ok=r===it.r;Q.done={ok,r};
+function answer(r){const it=Q.items[Q.i];if(it.t==="tmc"){const ok=r===it.k;Q.done={ok,r};
+  if(ok){Q.score++;Q.streak++;Q.best=Math.max(Q.best,Q.streak);store.tm[it.k]=Math.min(3,store.tm[it.k]+1)}else{Q.streak=0;store.tm[it.k]=Math.max(0,store.tm[it.k]-1)}
+  save();showTopic(it.k);renderList();renderQuiz();return}
+ const ok=r===it.r;Q.done={ok,r};
  if(ok){Q.score++;Q.streak++;Q.best=Math.max(Q.best,Q.streak);store.m[it.r]=Math.min(3,store.m[it.r]+1)}else{Q.streak=0;store.m[it.r]=Math.max(0,store.m[it.r]-1)}
  save();S.sel=it.r;applyLayers();flyTo(it.r);renderList();renderQuiz()}
 function showFb(){const it=Q.items[Q.i],d=Q.done,fb=$("#fb");fb.className="fb "+(d.ok?"ok":"no");
+ if(it.t==="tmc"){fb.textContent=d.ok?t("correct")+" "+DK(it.k).n+".":(d.r>=0?t("thisIs")(DK(d.r).n):"")+t("answerIs")(DK(it.k).n);
+  document.querySelectorAll("[data-o]").forEach(b=>{const o=+b.dataset.o;if(o===it.k)b.className="ok";else if(o===d.r)b.className="no"});return}
  fb.textContent=d.ok?t("correct")+" "+D(it.r).f[0]+".":(d.r>=0?t("thisIs")(D(d.r).n):"")+t("answerIs")(D(it.r).n);
  document.querySelectorAll("[data-o]").forEach(b=>{const o=+b.dataset.o;if(o===it.r)b.className="ok";else if(o===d.r)b.className="no"})}
 function quizPick(r){const it=Q&&Q.items[Q.i];if(!it||Q.done||it.t!=="find")return;answer(r)}
 
 // ---------- cards ----------
-let cardFocus=-1,cur=null,open=false;
-const DECK=[...R.flatMap((r,i)=>r.q.map((_,k)=>({id:"r"+i+"-"+k,r:i,k}))),...P.map((_,i)=>({id:"p"+i,p:i}))];
-const cardText=c=>c.r!==undefined?{f:D(c.r).q[c.k],a:D(c.r).n,x:D(c.r).f[0]}:P[c.p].v?{f:t("whichVessel")+" "+DP(c.p).o[1],a:DP(c.p).n,x:DP(c.p).d}:{f:t("whichPath")+" "+DP(c.p).d.replace(/^[^→]+→/,"… →"),a:DP(c.p).n,x:DP(c.p).k};
-function nextCard(){const pool=cardFocus>=0?DECK.filter(c=>c.r===cardFocus):DECK;const bx=c=>store.box[c.id]||1;
+let cardFocus=-1,topicFocus=-1,cur=null,open=false;
+const DECK=[...R.flatMap((r,i)=>r.q.map((_,k)=>({id:"r"+i+"-"+k,r:i,k}))),...P.map((_,i)=>({id:"p"+i,p:i})),...K.flatMap((k,i)=>k.q.map((_,j)=>({id:"k"+i+"-"+j,k:i,j})))];
+const cardText=c=>c.k!==undefined?{f:t(K[c.k].t==="cn"?"whichNerve":"whichDz")+" "+DK(c.k).q[c.j],a:DK(c.k).n,x:DK(c.k).l}:c.r!==undefined?{f:D(c.r).q[c.k],a:D(c.r).n,x:D(c.r).f[0]}:P[c.p].v?{f:t("whichVessel")+" "+DP(c.p).o[1],a:DP(c.p).n,x:DP(c.p).d}:{f:t("whichPath")+" "+DP(c.p).d.replace(/^[^→]+→/,"… →"),a:DP(c.p).n,x:DP(c.p).k};
+function nextCard(){const pool=cardFocus>=0?DECK.filter(c=>c.r===cardFocus):topicFocus>=0?DECK.filter(c=>c.k===topicFocus):DECK;const bx=c=>store.box[c.id]||1;
  const min=Math.min(...pool.map(bx));const cand=pool.filter(c=>bx(c)===min&&c!==cur);cur=(cand.length?cand:pool)[Math.floor(Math.random()*(cand.length||pool.length))];open=false;
- S.sel=-1;S.path=-1;S.layers.spin=1;applyLayers();flyTo(-1)}
+ S.sel=-1;S.path=-1;S.topic=-1;S.layers.spin=1;applyLayers();flyTo(-1)}
 function renderCards(){if(!cur)nextCard();const el=$("#panel");const bx=c=>store.box[c.id]||1;const ct=cardText(cur);
  const cnt=[1,2,3,4,5].map(b=>DECK.filter(c=>bx(c)===b).length);
  $("#vt").textContent=t("cards");$("#vs").textContent=open?t("markedOnModel"):t("thinkFirst");
- el.innerHTML=`<div class="kick">${cardFocus>=0?t("focus")+": "+D(cardFocus).n:t("deck")(DECK.length)}</div>
+ el.innerHTML=`<div class="kick">${cardFocus>=0?t("focus")+": "+D(cardFocus).n:topicFocus>=0?t("focus")+": "+DK(topicFocus).n:t("deck")(DECK.length)}</div>
   <div class="boxes">${cnt.map((n,i)=>`<div><b>${n}</b>${t("box")} ${i+1}</div>`).join("")}</div>
   <div class="fc ${open?"open":""}"><small>${t("box")} ${bx(cur)}</small><div class="front">${ct.f}</div><div class="back"><b>${ct.a}</b><p class="note" style="color:#c9cdd8;font-size:14px">${ct.x}</p></div></div>
   <div class="row">${open?`<button class="btn" data-g="0">${t("again")}</button><button class="btn" data-g="1">${t("hard")}</button><button class="btn pri" data-g="2">${t("know")}</button>`:`<button class="btn pri" id="flip">${t("show")}</button>`}</div>
-  ${cardFocus>=0?`<div class="row"><button class="btn" id="all">${t("backDeck")}</button></div>`:""}
+  ${cardFocus>=0||topicFocus>=0?`<div class="row"><button class="btn" id="all">${t("backDeck")}</button></div>`:""}
   <p class="note">${t("leitner")}</p>`;
- const fl=$("#flip");if(fl)fl.onclick=()=>{open=true;if(cur.r!==undefined){S.sel=cur.r;if(cur.r>5)S.layers.deep=1;else if(cur.r<4)S.layers.deep=0;S.layers.spin=0;applyLayers();flyTo(cur.r)}else{S.path=cur.p;S.layers.deep=1;applyLayers()}renderCards()};
+ const fl=$("#flip");if(fl)fl.onclick=()=>{open=true;if(cur.k!==undefined)showTopic(cur.k);else if(cur.r!==undefined){S.sel=cur.r;if(cur.r>5)S.layers.deep=1;else if(cur.r<4)S.layers.deep=0;S.layers.spin=0;applyLayers();flyTo(cur.r)}else{S.path=cur.p;S.layers.deep=1;applyLayers()}renderCards()};
  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g,o=bx(cur);store.box[cur.id]=g===0?1:g===1?o:Math.min(5,o+1);
+  if(cur.k!==undefined){if(g===2)store.tm[cur.k]=Math.min(3,store.tm[cur.k]+(o>=2?1:0));if(g===0)store.tm[cur.k]=Math.max(0,store.tm[cur.k]-1)}
   if(cur.r!==undefined){if(g===2)store.m[cur.r]=Math.min(3,store.m[cur.r]+(o>=2?1:0));if(g===0)store.m[cur.r]=Math.max(0,store.m[cur.r]-1)}save();renderList();nextCard();renderCards()});
- const al=$("#all");if(al)al.onclick=()=>{cardFocus=-1;cur=null;renderCards()}}
+ const al=$("#all");if(al)al.onclick=()=>{cardFocus=-1;topicFocus=-1;cur=null;renderCards()}}
 
 function render(){renderList();if(S.mode==="explore")renderExplore();else if(S.mode==="quiz")renderQuiz();else renderCards()}
 function setMode(m){S.mode=m;document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
- if(m==="explore"){S.sel=-1;S.path=-1;S.layers.spin=1;applyLayers();flyTo(-1);renderExplore()}
+ if(m==="explore"){S.sel=-1;S.path=-1;S.topic=-1;S.layers.spin=1;applyLayers();flyTo(-1);renderExplore()}
  if(m==="quiz"){Q=null;renderQuiz()}if(m==="cards"){cur=null;renderCards()}renderList()}
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 function setLang(l){lang=l;store.lang=l;save();document.documentElement.lang=l;
@@ -622,7 +840,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clk.getDelta()
   if(h>=0&&mxy){const r=vw.getBoundingClientRect();tip.style.display="block";tip.style.left=(mxy[0]-r.left)+"px";tip.style.top=(mxy[1]-r.top)+"px";
    tip.innerHTML=hideName?`<b>${t("isThis")}</b><span>${t("clickSel")}</span>`:`<b>${D(h).n}</b><span>${D(h).g} · ${S.mode==="explore"?t("clickInspect"):t("mastery")+" "+store.m[h]+"/3"}</span>`;cv.style.cursor="pointer"}
   else{tip.style.display="none";cv.style.cursor="grab"}}
- U.uHover.value=S.hover;U.uSel.value=S.sel;
+ U.uHover.value=S.hover;U.uSel.value=S.sel>=0?S.sel:S.topic>=0?K[S.topic].hl:-1;
  if(S.sel>=0){const v=new THREE.Vector3(...cent[S.sel]).applyMatrix4(grp.matrixWorld).project(cam);
   if(v.z<1){call.style.display="block";call.style.left=((v.x+1)/2*vw.clientWidth)+"px";call.style.top=((1-v.y)/2*vw.clientHeight)+"px";call.style.setProperty("--cc",R[S.sel].c);call.querySelector("em").textContent=D(S.sel).n}}
  else call.style.display="none";
