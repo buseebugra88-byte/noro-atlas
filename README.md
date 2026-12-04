@@ -7,7 +7,9 @@ An interactive 3D study app for neuroanatomy and neuroscience, in Turkish and En
 ## Neler var
 
 - Dönen, parlayan 3D beyin modeli: 12 yapı (4 lob, serebellum, beyin sapı, 6 derin yapı)
+- 13 yapı (omurilik dahil), 5 yol ve 4 beyin arteri (ACA, MCA, PCA, vertebrobaziler) ile inme sendromları
 - 5 yol: görme yolu, kortikospinal yol, Papez devresi, arka kolon – medial lemniskus, lateral spinotalamik yol
+- Omurilik: ASIA anahtar kasları, spinal refleksler, Brown-Séquard, siringomiyeli, ALS
 - Her yapı için görevler, nörobilim notu, klinik bağlantı ve fizyoterapi ders notlarından özetler
 - Katmanlar: korteks, derin yapılar, yollar, bölge renkleri, kesit (aksiyel / koronal / sagital)
 - Sınav modu (modelde bul + çoktan seçmeli) ve Leitner kutulu bilgi kartları
